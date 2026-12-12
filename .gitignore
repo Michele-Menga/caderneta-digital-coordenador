@@ -1,1 +1,13 @@
-..
+# Dependencies
+node_modules/
+
+# Local environment files (may contain credentials)
+.env
+.env.*
+!.env.example
+
+# Generated and local-only files
+.vercel/
+evidencias/
+coverage/
+dist/

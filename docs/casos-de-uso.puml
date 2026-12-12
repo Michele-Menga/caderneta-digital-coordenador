@@ -1,0 +1,38 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+actor "Coordenador de turno" as Coord
+actor "Direcção" as Dir
+actor "Encarregado de educação" as Enc
+rectangle "Caderneta Digital" {
+usecase "UC01 Entrar no sistema" as UC01
+usecase "UC02 Registar turma" as UC02
+usecase "UC03 Registar aluno" as UC03
+usecase "UC04 Registar ocorrência" as UC04
+usecase "UC05 Registar medida" as UC05
+usecase "UC06 Consultar histórico do aluno" as UC06
+usecase "UC07 Acompanhar medida" as UC07
+usecase "UC08 Consultar resumo por turma" as UC08
+usecase "UC09 Gerir contas de utilizador" as UC09
+usecase "UC10 Registar encarregado" as UC10
+usecase "UC11 Registar contacto com encarregado" as UC11
+usecase "UC12 Agendar reunião" as UC12
+}
+Coord --> UC01
+Coord --> UC02
+Coord --> UC03
+Coord --> UC04
+Coord --> UC05
+Coord --> UC06
+Coord --> UC07
+Coord --> UC08
+Coord --> UC09
+Coord --> UC10
+Coord --> UC11
+Coord --> UC12
+Dir --> UC01
+Dir --> UC06
+Dir --> UC08
+UC11 --> Enc
+UC12 --> Enc
+@enduml

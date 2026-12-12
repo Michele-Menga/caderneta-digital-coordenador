@@ -117,12 +117,29 @@ O Scrum dá o ritmo: sprints de 1 dia com Planning, Daily, Review e Retrospectiv
 
 ## Regras de uso da IA
 
-1. A IA é apoio para explicar conceitos, sugerir estruturas, encontrar erros e propor código inicial.
-2. Quem usa a IA lê, testa e compreende o resultado antes de o integrar; se não consegue explicar uma parte, essa parte não entra.
-3. Conceitos são confirmados em fontes oficiais ou nos livros indicados no Lab02.
-4. Não se introduzem dados pessoais reais nem segredos na IA.
-5. PRs com conteúdo gerado por IA identificam esse uso e quem reviu o conteúdo.
-6. O relatório declara a ferramenta, as datas e a finalidade de utilização.
+## 9. Regras de utilização da Inteligência Artificial
+
+A equipa poderá utilizar ferramentas de Inteligência Artificial como apoio ao desenvolvimento do projecto, respeitando as seguintes regras:
+
+1. **Verificação da informação:** todas as informações fornecidas pela IA devem ser verificadas em fontes oficiais e fiáveis antes de serem utilizadas.
+
+2. **Transparência na utilização:** sempre que a IA for utilizada, deve ser indicado no relatório qual foi a ferramenta utilizada, a finalidade da utilização e a parte do trabalho em que foi aplicada.
+
+3. **Domínio do trabalho:** cada membro deve ser capaz de explicar individualmente qualquer parte do código, da documentação ou dos resultados produzidos com apoio da IA.
+
+4. **Responsabilidade da equipa:** a IA não substitui o trabalho dos membros. As actividades devem ser realizadas e registadas pela própria equipa, incluindo a criação de issues, branches, revisões e registos das Sprints no GitHub.
+
+### Verificação das respostas da IA
+
+Para validar a utilização da IA, a equipa deverá realizar a seguinte actividade:
+
+1. Perguntar a uma ferramenta de IA: «Quais são os papéis do Scrum e os seus eventos?»
+2. Registar o nome da ferramenta utilizada.
+3. Registar a data e a pergunta feita.
+4. Guardar a resposta obtida.
+5. Comparar a resposta com o Scrum Guide 2020.
+6. Identificar pelo menos uma diferença, omissão ou termo desactualizado.
+7. Indicar a secção do Scrum Guide que comprova a análise realizada.
 
 ## Atraso e plano de recuperação
 

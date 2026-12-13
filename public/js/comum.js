@@ -1,14 +1,52 @@
 // Funções partilhadas por todas as páginas.
 
+const API_PADRAO_LOCAL = 'http://localhost:3000';
+const HOSTS_LOCAIS = new Set(['localhost', '127.0.0.1', '[::1]']);
+const origemActual = window.location.origin;
+const origemLocal = window.location.protocol !== 'file:'
+  && HOSTS_LOCAIS.has(window.location.hostname);
+const API_BASE = window.location.protocol === 'file:'
+  || (origemLocal && window.location.port !== '3000')
+  ? API_PADRAO_LOCAL
+  : origemActual;
+let redireccionamentoEmCurso = false;
+
+async function garantirOrigemDaAplicacao() {
+  if (window.location.protocol !== 'file:' && window.location.origin === API_BASE) return;
+
+  try {
+    await fetch(`${API_BASE}/api/saude`, { mode: 'no-cors', cache: 'no-store' });
+  } catch {
+    throw new Error('Não foi possível contactar o servidor. Execute «npm run dev» e abra http://localhost:3000.');
+  }
+
+  const pagina = window.location.pathname.split('/').filter(Boolean).pop() || 'index.html';
+  const destino = new URL(pagina, `${API_BASE}/`);
+  destino.search = window.location.search;
+  destino.hash = window.location.hash;
+  redireccionamentoEmCurso = true;
+  window.location.replace(destino.href);
+  const erro = new Error('A abrir a aplicação no servidor...');
+  erro.redireccionando = true;
+  throw erro;
+}
+
 // Faz um pedido à API e devolve os dados. Se a resposta for um erro, lança-o
 // com a mensagem do servidor.
 export async function api(caminho, { metodo = 'GET', dados, semRedireccionar = false } = {}) {
-  const resposta = await fetch(caminho, {
-    method: metodo,
-    headers: dados ? { 'Content-Type': 'application/json' } : {},
-    body: dados ? JSON.stringify(dados) : undefined,
-    credentials: 'same-origin',
-  });
+  await garantirOrigemDaAplicacao();
+
+  let resposta;
+  try {
+    resposta = await fetch(new URL(caminho, `${API_BASE}/`), {
+      method: metodo,
+      headers: dados ? { 'Content-Type': 'application/json' } : {},
+      body: dados ? JSON.stringify(dados) : undefined,
+      credentials: 'same-origin',
+    });
+  } catch {
+    throw new Error('Não foi possível contactar o servidor. Verifique a ligação e tente novamente.');
+  }
 
   let corpo = null;
   try {
@@ -45,6 +83,7 @@ export function celula(rotulo, html) {
 // Mostra uma mensagem na zona #mensagem. Os erros recebem o foco, para quem
 // usa teclado ou leitor de ecrã.
 export function mostrarMensagem(texto, tipo = 'erro') {
+  if (redireccionamentoEmCurso) return;
   const zona = document.getElementById('mensagem');
   zona.textContent = texto;
   zona.className = `mensagem ${tipo}`;

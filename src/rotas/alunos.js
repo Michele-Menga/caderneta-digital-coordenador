@@ -2,9 +2,40 @@
 import { Router } from 'express';
 import { consulta } from '../db.js';
 import { soCoordenador } from '../autenticacao.js';
-import { texto, inteiro } from '../validar.js';
+import { ErroValidacao, texto, inteiro } from '../validar.js';
 
 const rotas = Router();
+const PADRAO_BI_ANGOLANO = /^\d{9}[A-Z]{2}\d{3}$/;
+const MENSAGEM_REGISTO_EXTERNO_INDISPONIVEL =
+  'Registo não encontrado na base externa; preencha manualmente.';
+
+function validarBi(valor) {
+  return texto(valor, 'BI', {
+    max: 14,
+    padrao: PADRAO_BI_ANGOLANO,
+    ajuda: 'Use 9 dígitos, 2 letras maiúsculas e 3 dígitos (ex.: 123456789LA123).',
+  });
+}
+
+function validarContacto(valor) {
+  const contacto = texto(valor, 'Contacto', {
+    max: 30,
+    padrao: /^\+?[0-9][0-9\s().-]*$/,
+    ajuda: 'Use um número de telefone válido.',
+  });
+  const digitos = contacto.replace(/\D/g, '');
+  if (digitos.length < 7 || digitos.length > 15) {
+    throw new ErroValidacao('O campo «Contacto» precisa de ter entre 7 e 15 dígitos.');
+  }
+  return contacto;
+}
+
+function respostaConsultaManual(res) {
+  return res.json({
+    encontrado: false,
+    mensagem: MENSAGEM_REGISTO_EXTERNO_INDISPONIVEL,
+  });
+}
 
 async function proximoNumeroProcesso() {
   const ano = new Date().getFullYear();
@@ -19,10 +50,35 @@ rotas.get('/proximo-numero', async (_req, res) => {
   res.json({ proximo: await proximoNumeroProcesso() });
 });
 
+rotas.get('/consultar-bi/:bi', async (req, res) => {
+  const bi = validarBi(req.params.bi);
+  const controlador = new AbortController();
+  const timeout = setTimeout(() => controlador.abort(), 5000);
+
+  try {
+    const resposta = await fetch(
+      `https://silac.gov.ao/api/gue/empresas/${encodeURIComponent(bi)}`,
+      { signal: controlador.signal }
+    );
+    if (!resposta.ok) return respostaConsultaManual(res);
+
+    const corpo = await resposta.json();
+    const nomeRecebido = corpo?.data?.name || corpo?.data?.company_name;
+    const nome = typeof nomeRecebido === 'string' ? nomeRecebido.trim() : '';
+    if (!nome || corpo?.data?.status === 'not_found') return respostaConsultaManual(res);
+    return res.json({ encontrado: true, nome });
+  } catch {
+    return respostaConsultaManual(res);
+  } finally {
+    clearTimeout(timeout);
+  }
+});
+
 rotas.get('/', async (req, res) => {
   const turmaId = req.query.turma ? inteiro(req.query.turma, 'Turma') : null;
   const { rows } = await consulta(
-    `SELECT a.id, a.numero_processo AS "numeroProcesso", a.nome, a.turma_id AS "turmaId", t.nome AS turma
+    `SELECT a.id, a.numero_processo AS "numeroProcesso", a.nome, a.bi, a.morada, a.contacto,
+            a.turma_id AS "turmaId", t.nome AS turma
      FROM alunos a JOIN turmas t ON t.id = a.turma_id
      WHERE ($1::int IS NULL OR a.turma_id = $1)
      ORDER BY a.numero_processo::text, a.nome`,
@@ -33,12 +89,17 @@ rotas.get('/', async (req, res) => {
 
 rotas.post('/', soCoordenador, async (req, res) => {
   const nome = texto(req.body?.nome, 'Nome completo', { min: 3, max: 120 });
+  const bi = validarBi(req.body?.bi);
+  const morada = texto(req.body?.morada, 'Morada', { max: 250 });
+  const contacto = validarContacto(req.body?.contacto);
   const turmaId = inteiro(req.body?.turmaId, 'Turma');
   const numeroProcesso = await proximoNumeroProcesso();
 
   const { rows } = await consulta(
-    'INSERT INTO alunos (numero_processo, nome, turma_id) VALUES ($1, $2, $3) RETURNING id, numero_processo AS "numeroProcesso"',
-    [numeroProcesso, nome, turmaId]
+    `INSERT INTO alunos (numero_processo, nome, bi, morada, contacto, turma_id)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id, numero_processo AS "numeroProcesso", nome, bi, morada, contacto, turma_id AS "turmaId"`,
+    [numeroProcesso, nome, bi, morada, contacto, turmaId]
   );
   res.status(201).json(rows[0]);
 });
@@ -47,14 +108,20 @@ rotas.put('/:id', soCoordenador, async (req, res) => {
   const id = inteiro(req.params.id, 'Aluno');
   const numeroProcesso = texto(req.body?.numeroProcesso, 'N.º de processo', { max: 20, padrao: /^[0-9A-Za-z-]+$/ });
   const nome = texto(req.body?.nome, 'Nome completo', { min: 3, max: 120 });
+  const bi = validarBi(req.body?.bi);
+  const morada = texto(req.body?.morada, 'Morada', { max: 250 });
+  const contacto = validarContacto(req.body?.contacto);
   const turmaId = inteiro(req.body?.turmaId, 'Turma');
 
   const resultado = await consulta(
-    'UPDATE alunos SET numero_processo = $1, nome = $2, turma_id = $3 WHERE id = $4',
-    [numeroProcesso, nome, turmaId, id]
+    `UPDATE alunos
+     SET numero_processo = $1, nome = $2, bi = $3, morada = $4, contacto = $5, turma_id = $6
+     WHERE id = $7
+     RETURNING id, numero_processo AS "numeroProcesso", nome, bi, morada, contacto, turma_id AS "turmaId"`,
+    [numeroProcesso, nome, bi, morada, contacto, turmaId, id]
   );
   if (resultado.rowCount === 0) return res.status(404).json({ erro: 'Este aluno não existe.' });
-  res.json({ id });
+  res.json(resultado.rows[0]);
 });
 
 rotas.delete('/:id', soCoordenador, async (req, res) => {

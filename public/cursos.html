@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cursos — Caderneta Digital</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+  <header>
+    <h1>Caderneta Digital do Coordenador</h1>
+    <nav id="menu" aria-label="Navegação principal"></nav>
+  </header>
+
+  <main id="conteudo">
+    <h2>Cursos</h2>
+    <p id="mensagem" class="mensagem" role="alert" aria-live="assertive" tabindex="-1"></p>
+
+    <section class="so-coordenador" aria-labelledby="titulo-form">
+      <h3 id="titulo-form">Adicionar novo curso</h3>
+      <form id="form-curso" novalidate>
+        <div class="grelha">
+          <div class="campo">
+            <label for="nome">Nome do curso *</label>
+            <input id="nome" name="nome" type="text" maxlength="80" required placeholder="Ex.: Ciências Físicas e Biológicas ou Informática">
+          </div>
+
+          <div class="campo">
+            <label for="tipo">Tipo de curso *</label>
+            <select id="tipo" name="tipo" required>
+              <option value="PUNIV">PUNIV</option>
+              <option value="Técnico">Técnico</option>
+            </select>
+            <span class="ajuda">PUNIV (Ensino Geral até 12.ª) ou Técnico (Ensino Técnico-Profissional até 13.ª).</span>
+          </div>
+        </div>
+
+        <div class="botoes">
+          <button type="submit">Adicionar curso</button>
+          <button type="reset" class="secundario">Limpar</button>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="titulo-lista">
+      <h3 id="titulo-lista">Oferta formativa (Cursos registados)</h3>
+      <table id="tabela-cursos">
+        <caption>Lista de cursos da instituição</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nome do curso</th>
+            <th scope="col">Tipo</th>
+            <th scope="col" class="so-coordenador">Acções</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-cursos"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module" src="js/cursos.js"></script>
+</body>
+</html>

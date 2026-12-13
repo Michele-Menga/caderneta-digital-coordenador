@@ -66,7 +66,15 @@ rotas.get('/consultar-bi/:bi', async (req, res) => {
     const nomeRecebido = corpo?.data?.name || corpo?.data?.company_name;
     const nome = typeof nomeRecebido === 'string' ? nomeRecebido.trim() : '';
     if (!nome || corpo?.data?.status === 'not_found') return respostaConsultaManual(res);
-    return res.json({ encontrado: true, nome });
+    const moradaRecebida = corpo?.data?.morada
+      || corpo?.data?.address
+      || corpo?.data?.company_address;
+    const morada = typeof moradaRecebida === 'string' ? moradaRecebida.trim() : '';
+    return res.json({
+      encontrado: true,
+      nome,
+      ...(morada ? { morada } : {}),
+    });
   } catch {
     return respostaConsultaManual(res);
   } finally {

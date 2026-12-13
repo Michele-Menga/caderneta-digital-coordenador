@@ -103,7 +103,10 @@ document.getElementById('verificar-bi').addEventListener('click', async () => {
     const resultado = await api(`/api/alunos/consultar-bi/${encodeURIComponent(bi)}`);
     if (resultado.encontrado) {
       form.elements.nome.value = resultado.nome;
-      estadoConsultaBi.textContent = 'Nome encontrado; confirme os dados antes de gravar.';
+      if (resultado.morada) form.elements.morada.value = resultado.morada;
+      estadoConsultaBi.textContent = resultado.morada
+        ? 'Nome e morada encontrados; confirme os dados antes de gravar.'
+        : 'Nome encontrado; a consulta não forneceu morada. Preencha-a manualmente.';
     } else {
       estadoConsultaBi.textContent = 'BI válido; preencha os restantes dados manualmente.';
     }
@@ -162,6 +165,8 @@ form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   validarContactoInput();
   if (!form.reportValidity()) return;
+  const botaoGravar = form.querySelector('button[type="submit"]');
+  botaoGravar.disabled = true;
   const id = form.elements.alunoId.value;
   const dados = {
     numeroProcesso: form.elements.numeroProcesso.value,
@@ -174,17 +179,23 @@ form.addEventListener('submit', async (evento) => {
   try {
     if (id) {
       await api(`/api/alunos/${id}`, { metodo: 'PUT', dados });
-      form.reset();
-      mostrarMensagem('Aluno alterado.', 'sucesso');
     } else {
-      const criado = await api('/api/alunos', { metodo: 'POST', dados });
-      form.reset();
-      mostrarMensagem(`Aluno registado com o n.º de processo ${criado.numeroProcesso}.`, 'sucesso');
+      await api('/api/alunos', { metodo: 'POST', dados });
     }
+  } catch (erro) {
+    mostrarMensagem(`Falha ao gravar: ${erro.message}`);
+    return;
+  } finally {
+    botaoGravar.disabled = false;
+  }
+
+  form.reset();
+  mostrarMensagem('Mensagem gravada com sucesso.', 'sucesso');
+  try {
     await carregar();
     await carregarProximoNumero();
   } catch (erro) {
-    mostrarMensagem(erro.message);
+    mostrarMensagem(`Mensagem gravada com sucesso, mas não foi possível atualizar a lista: ${erro.message}`, 'sucesso');
   }
 });
 

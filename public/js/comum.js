@@ -22,7 +22,11 @@ export async function api(caminho, { metodo = 'GET', dados, semRedireccionar = f
     throw new Error('Precisa de entrar no sistema.');
   }
 
-  if (!resposta.ok) throw new Error(corpo?.erro || 'Ocorreu um erro. Tente de novo.');
+  if (!resposta.ok) {
+    const erro = new Error(corpo?.erro || 'Ocorreu um erro. Tente de novo.');
+    erro.status = resposta.status;
+    throw erro;
+  }
   return corpo;
 }
 

@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ErroValidacao } from './validar.js';
+import { rotasAutenticacao, exigirSessao } from './autenticacao.js';
 
 const app = express();
 app.use(express.json({ limit: '100kb' })); // lê o corpo JSON dos pedidos
@@ -14,7 +15,8 @@ app.use(cookieParser()); // lê os cookies (onde fica o token de sessão)
 app.get('/api/saude', (req, res) => res.json({ estado: 'ok' }));
 
 // --- Módulo 1: autenticação e perfis (issue #6) ---
-// (Adia acrescenta aqui as linhas da issue #6)
+app.use('/api', rotasAutenticacao);
+app.use('/api', exigirSessao); // as rotas da API registadas abaixo exigem sessão
 
 // --- Módulo 2: turmas (issue #7) ---
 // (José acrescenta aqui as linhas da issue #7)

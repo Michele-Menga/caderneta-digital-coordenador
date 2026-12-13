@@ -29,7 +29,8 @@ app.use('/api/alunos', rotasAlunos);
 // (Michele acrescenta aqui as linhas da issue #8)
 
 // --- Módulo 3: ocorrências (issue #9) ---
-// (José acrescenta aqui as linhas da issue #9)
+import rotasOcorrencias from './rotas/ocorrencias.js';
+app.use('/api/ocorrencias', rotasOcorrencias);
 
 // --- Módulo 4: medidas (issue #10) ---
 // (Michele acrescenta aqui as linhas da issue #10)

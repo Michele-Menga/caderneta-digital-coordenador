@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ocorrência — Caderneta Digital</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+  <header>
+    <h1>Caderneta Digital do Coordenador</h1>
+    <nav id="menu" aria-label="Menu principal"></nav>
+  </header>
+  <main id="conteudo" tabindex="-1">
+    <p><a href="ocorrencias.html">← Voltar às ocorrências</a></p>
+    <h2 id="titulo">Ocorrência</h2>
+    <div id="mensagem" class="mensagem" role="alert" tabindex="-1"></div>
+    <section aria-labelledby="titulo-dados">
+      <h3 id="titulo-dados">O que aconteceu</h3>
+      <p><strong>Local:</strong> <span id="local"></span></p>
+      <p><strong>Registada por:</strong> <span id="registada-por"></span></p>
+      <p id="descricao"></p>
+    </section>
+    <section aria-labelledby="titulo-alunos">
+      <h3 id="titulo-alunos">Alunos envolvidos</h3>
+      <ul id="lista-alunos"></ul>
+    </section>
+    <!-- Preenchida por js/medidas.js (issue #10) -->
+    <section id="seccao-medidas" aria-labelledby="titulo-medidas"></section>
+    <!-- Preenchida por js/testemunhas.js (issue #13) -->
+    <section id="seccao-testemunhas" aria-labelledby="titulo-testemunhas"></section>
+  </main>
+  <script type="module" src="js/ocorrencia.js"></script>
+</body>
+</html>

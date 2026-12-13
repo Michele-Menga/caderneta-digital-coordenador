@@ -1,6 +1,6 @@
 // Módulo 2 do MVP: alunos de cada turma (com n.º de processo sequencial e eliminação).
 import { Router } from 'express';
-import { consulta } from '../db.js';
+import { consulta, pool } from '../db.js';
 import { soCoordenador } from '../autenticacao.js';
 import { ErroValidacao, texto, inteiro } from '../validar.js';
 
@@ -35,6 +35,23 @@ function respostaConsultaManual(res) {
     encontrado: false,
     mensagem: MENSAGEM_REGISTO_EXTERNO_INDISPONIVEL,
   });
+}
+
+async function turmaInscritaNoAno(client, bi, turmaId, alunoId = null) {
+  const { rows } = await client.query(
+    `SELECT inscrita.nome
+     FROM alunos a
+     JOIN turmas inscrita ON inscrita.id = a.turma_id
+     JOIN turmas destino
+       ON destino.id = $2
+      AND destino.ano_lectivo = inscrita.ano_lectivo
+     WHERE a.bi = $1
+       AND ($3::int IS NULL OR a.id <> $3)
+     ORDER BY a.id
+     LIMIT 1`,
+    [bi, turmaId, alunoId]
+  );
+  return rows[0]?.nome;
 }
 
 async function proximoNumeroProcesso() {
@@ -102,14 +119,32 @@ rotas.post('/', soCoordenador, async (req, res) => {
   const contacto = validarContacto(req.body?.contacto);
   const turmaId = inteiro(req.body?.turmaId, 'Turma');
   const numeroProcesso = await proximoNumeroProcesso();
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1), 0)', [bi]);
+    const turmaExistente = await turmaInscritaNoAno(client, bi, turmaId);
+    if (turmaExistente) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        erro: `Este aluno já está inscrito na turma ${turmaExistente}.`,
+      });
+    }
 
-  const { rows } = await consulta(
-    `INSERT INTO alunos (numero_processo, nome, bi, morada, contacto, turma_id)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     RETURNING id, numero_processo AS "numeroProcesso", nome, bi, morada, contacto, turma_id AS "turmaId"`,
-    [numeroProcesso, nome, bi, morada, contacto, turmaId]
-  );
-  res.status(201).json(rows[0]);
+    const { rows } = await client.query(
+      `INSERT INTO alunos (numero_processo, nome, bi, morada, contacto, turma_id)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, numero_processo AS "numeroProcesso", nome, bi, morada, contacto, turma_id AS "turmaId"`,
+      [numeroProcesso, nome, bi, morada, contacto, turmaId]
+    );
+    await client.query('COMMIT');
+    res.status(201).json(rows[0]);
+  } catch (erro) {
+    await client.query('ROLLBACK');
+    throw erro;
+  } finally {
+    client.release();
+  }
 });
 
 rotas.put('/:id', soCoordenador, async (req, res) => {
@@ -121,15 +156,37 @@ rotas.put('/:id', soCoordenador, async (req, res) => {
   const contacto = validarContacto(req.body?.contacto);
   const turmaId = inteiro(req.body?.turmaId, 'Turma');
 
-  const resultado = await consulta(
-    `UPDATE alunos
-     SET numero_processo = $1, nome = $2, bi = $3, morada = $4, contacto = $5, turma_id = $6
-     WHERE id = $7
-     RETURNING id, numero_processo AS "numeroProcesso", nome, bi, morada, contacto, turma_id AS "turmaId"`,
-    [numeroProcesso, nome, bi, morada, contacto, turmaId, id]
-  );
-  if (resultado.rowCount === 0) return res.status(404).json({ erro: 'Este aluno não existe.' });
-  res.json(resultado.rows[0]);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1), 0)', [bi]);
+    const turmaExistente = await turmaInscritaNoAno(client, bi, turmaId, id);
+    if (turmaExistente) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        erro: `Este aluno já está inscrito na turma ${turmaExistente}.`,
+      });
+    }
+
+    const resultado = await client.query(
+      `UPDATE alunos
+       SET numero_processo = $1, nome = $2, bi = $3, morada = $4, contacto = $5, turma_id = $6
+       WHERE id = $7
+       RETURNING id, numero_processo AS "numeroProcesso", nome, bi, morada, contacto, turma_id AS "turmaId"`,
+      [numeroProcesso, nome, bi, morada, contacto, turmaId, id]
+    );
+    if (resultado.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ erro: 'Este aluno não existe.' });
+    }
+    await client.query('COMMIT');
+    res.json(resultado.rows[0]);
+  } catch (erro) {
+    await client.query('ROLLBACK');
+    throw erro;
+  } finally {
+    client.release();
+  }
 });
 
 rotas.delete('/:id', soCoordenador, async (req, res) => {

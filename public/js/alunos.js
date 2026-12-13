@@ -183,7 +183,11 @@ form.addEventListener('submit', async (evento) => {
       await api('/api/alunos', { metodo: 'POST', dados });
     }
   } catch (erro) {
-    mostrarMensagem(`Falha ao gravar: ${erro.message}`);
+    const mensagem = erro.status === 409
+      && erro.message.startsWith('Este aluno já está inscrito na turma ')
+      ? erro.message
+      : `Falha ao gravar: ${erro.message}`;
+    mostrarMensagem(mensagem);
     return;
   } finally {
     botaoGravar.disabled = false;

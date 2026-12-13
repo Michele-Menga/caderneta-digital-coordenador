@@ -1,0 +1,153 @@
+/* Estilos da Caderneta Digital.
+   Cores escolhidas com contraste de pelo menos 4,5:1 para texto (WCAG 2.2,
+   critério 1.4.3). */
+:root {
+  --texto: #1a1a1a;
+  --fundo: #ffffff;
+  --primaria: #0b4f8a;
+  --erro: #a4161a;
+  --sucesso: #1b5e20;
+  --borda: #6b6b6b;
+  --suave: #f2f5f8;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+/* Ligação "Saltar para o conteúdo": invisível até receber o foco do teclado. */
+.saltar { position: absolute; left: -9999px; }
+.saltar:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--fundo);
+  color: var(--primaria);
+  padding: .5rem 1rem;
+  z-index: 10;
+}
+
+/* Foco sempre visível (uso só com teclado). */
+:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+header :focus-visible { outline-color: #ffffff; }
+
+header { background: var(--primaria); color: #ffffff; padding: .75rem 1rem; }
+header h1 { margin: 0 0 .5rem; font-size: 1.25rem; }
+nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+nav a, nav button {
+  display: inline-block;
+  color: #ffffff;
+  background: transparent;
+  border: 2px solid #ffffff;
+  border-radius: 4px;
+  padding: .35rem .75rem;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+nav a[aria-current="page"] { background: #ffffff; color: var(--primaria); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+h3 { font-size: 1.05rem; }
+a { color: var(--primaria); }
+
+form {
+  background: var(--suave);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+.campo { display: flex; flex-direction: column; margin-bottom: .75rem; }
+label, legend { font-weight: 600; }
+input, select, textarea, button { font: inherit; }
+input, select, textarea {
+  padding: .5rem;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  max-width: 100%;
+  background: #ffffff;
+  color: var(--texto);
+}
+textarea { min-height: 6rem; }
+fieldset {
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  margin: 0 0 .75rem;
+  padding: .75rem;
+}
+button {
+  background: var(--primaria);
+  color: #ffffff;
+  border: 2px solid var(--primaria);
+  border-radius: 4px;
+  padding: .5rem 1rem;
+  cursor: pointer;
+}
+button.secundario { background: #ffffff; color: var(--primaria); }
+.botoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ajuda { font-size: .9rem; }
+
+/* Lista de alunos com caixas de selecção (nova ocorrência). */
+.alunos-lista {
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  padding: .5rem;
+  background: #ffffff;
+}
+.alunos-lista label { display: block; font-weight: 400; padding: .25rem 0; }
+
+/* Mensagens de erro e de sucesso. */
+.mensagem { padding: .75rem; border-radius: 4px; margin: 1rem 0; }
+.mensagem:empty { display: none; }
+.mensagem.erro { background: #fdecea; color: var(--erro); border: 1px solid var(--erro); }
+.mensagem.sucesso { background: #e8f5e9; color: var(--sucesso); border: 1px solid var(--sucesso); }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+caption { text-align: left; font-weight: 600; margin-bottom: .5rem; }
+th, td {
+  border-bottom: 1px solid var(--borda);
+  padding: .5rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--suave); }
+.cartao { border: 1px solid var(--borda); border-radius: 6px; padding: .75rem 1rem; margin-bottom: 1rem; }
+
+/* O perfil direcção só consulta: esconde formulários e botões de alteração.
+   O que é só para a direcção (texto em vez de listas de escolha) fica
+   escondido ao coordenador. */
+.perfil-direccao .so-coordenador { display: none !important; }
+.perfil-coordenador .so-direccao { display: none !important; }
+
+/* Ecrãs largos: formulários em duas colunas. */
+@media (min-width: 700px) {
+  .grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+}
+
+/* Telemóvel: cada linha da tabela vira um cartão, sem deslocamento horizontal (RNF05). */
+@media (max-width: 600px) {
+  table, thead, tbody, tr, th, td { display: block; }
+  caption { display: block; }
+  thead tr { position: absolute; left: -9999px; }
+  tr { border: 1px solid var(--borda); border-radius: 4px; margin-bottom: .75rem; }
+  td { border: none; padding: .25rem .5rem; }
+  td[data-rotulo]::before { content: attr(data-rotulo) ": "; font-weight: 600; }
+}

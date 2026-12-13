@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — Caderneta Digital</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+  <header>
+    <h1>Caderneta Digital do Coordenador</h1>
+  </header>
+  <main id="conteudo">
+    <h2>Entrar</h2>
+    <p id="mensagem" class="mensagem" role="alert" aria-live="assertive" tabindex="-1"></p>
+    <form id="form-entrar">
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username"
+               maxlength="150" required>
+      </div>
+      <div class="campo">
+        <label for="palavraPasse">Palavra-passe</label>
+        <input id="palavraPasse" name="palavraPasse" type="password"
+               autocomplete="current-password" maxlength="200" required>
+      </div>
+      <button id="botao-entrar" type="submit">Entrar</button>
+    </form>
+    <p>Todos os dados desta aplicação são fictícios (Lei n.º 22/11).</p>
+  </main>
+  <script type="module" src="js/entrar.js"></script>
+</body>
+</html>

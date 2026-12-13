@@ -1,4 +1,4 @@
-// Aplicação Express da Caderneta Digital.
+﻿// Aplicação Express da Caderneta Digital.
 // Corre no computador (npm run dev) e na Vercel, que usa o "export default app" do fim do ficheiro.
 import express from 'express';
 import cookieParser from 'cookie-parser';
@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ErroValidacao } from './validar.js';
 import { rotasAutenticacao, exigirSessao } from './autenticacao.js';
+import { rotasTurmas } from './turmas.js';
 
 const app = express();
 app.use(express.json({ limit: '100kb' })); // lê o corpo JSON dos pedidos
@@ -19,7 +20,7 @@ app.use('/api', rotasAutenticacao);
 app.use('/api', exigirSessao); // as rotas da API registadas abaixo exigem sessão
 
 // --- Módulo 2: turmas (issue #7) ---
-// (José acrescenta aqui as linhas da issue #7)
+app.use('/api', rotasTurmas);
 
 // --- Módulo 2: alunos (issue #8) ---
 // (Michele acrescenta aqui as linhas da issue #8)
@@ -82,3 +83,4 @@ if (!process.env.VERCEL) {
 }
 
 export default app;
+

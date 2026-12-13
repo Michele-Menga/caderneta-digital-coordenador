@@ -35,7 +35,6 @@
             autocomplete="off" aria-describedby="ajuda-bi">
           <span id="ajuda-bi" class="ajuda">9 dígitos, 2 letras maiúsculas e 3 dígitos.</span>
           <button type="button" id="verificar-bi" class="secundario">Consultar BI no SILAC</button>
-          <span id="estado-consulta-bi" class="ajuda" role="status" aria-live="polite"></span>
         </div>
         <div class="campo">
           <label for="morada">Morada</label>
@@ -54,7 +53,10 @@
             <option value="PUNIV">PUNIV</option>
             <option value="Técnico">Técnico</option>
           </select>
-          <span id="ajuda-tipo-curso" class="ajuda">O filtro usa o campo «tipo» quando a API de turmas o disponibilizar.</span>
+        </div>
+        <div class="campo">
+          <label for="cursoFiltro">Curso</label>
+          <select id="cursoFiltro" name="cursoFiltro"></select>
         </div>
         <div class="campo">
           <label for="turmaId">Turma</label>
@@ -79,13 +81,14 @@
           <th scope="col">BI</th>
           <th scope="col">Morada</th>
           <th scope="col">Contacto</th>
+          <th scope="col">Curso</th>
           <th scope="col">Turma</th>
           <th scope="col">Acções</th>
         </tr>
       </thead>
       <tbody id="linhas-alunos"></tbody>
     </table>
-    <p class="ajuda">A consulta opcional envia o BI ao SILAC. Se não houver registo, pode preencher os dados manualmente.</p>
+    <p class="ajuda">A consulta opcional envia o BI ao SILAC. Se não houver registo, pode preencher os dados manualmente. Ao eliminar um aluno, os seus vínculos a ocorrências e medidas associadas também serão removidos.</p>
   </main>
   <script type="module" src="js/alunos.js"></script>
 </body>

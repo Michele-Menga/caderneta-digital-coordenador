@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-PT">
 <head>
   <meta charset="utf-8">
@@ -30,7 +30,8 @@
 
           <div class="campo">
             <label for="curso">Curso *</label>
-            <input id="curso" name="curso" type="text" maxlength="80" required placeholder="Ex.: Informática">
+            <select id="curso" name="curso" required></select>
+            <span class="ajuda">Gira os cursos disponíveis na aba "Cursos".</span>
           </div>
 
           <div class="campo">
@@ -54,9 +55,9 @@
           </div>
 
           <div class="campo">
-            <label for="ano_lectivo">Ano lectivo *</label>
-            <input id="ano_lectivo" name="ano_lectivo" type="text" maxlength="9" required placeholder="2026/2027" value="2026/2027">
-            <span class="ajuda">Formato AAAA/AAAA (ex.: 2026/2027).</span>
+            <label for="ano_lectivo">Ano lectivo (corrente) *</label>
+            <select id="ano_lectivo" name="ano_lectivo" required></select>
+            <span class="ajuda">Restrito ao ano lectivo corrente.</span>
           </div>
         </div>
 

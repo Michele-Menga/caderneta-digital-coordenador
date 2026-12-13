@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { ErroValidacao } from './validar.js';
 import { rotasAutenticacao, exigirSessao } from './autenticacao.js';
 import { rotasTurmas } from './turmas.js';
+import { rotasCursos } from './rotas/cursos.js';
 
 const app = express();
 app.use(express.json({ limit: '100kb' })); // lê o corpo JSON dos pedidos
@@ -20,6 +21,7 @@ app.use('/api', rotasAutenticacao);
 app.use('/api', exigirSessao); // as rotas da API registadas abaixo exigem sessão
 
 // --- Módulo 2: turmas (issue #7) ---
+app.use('/api', rotasCursos);
 app.use('/api', rotasTurmas);
 
 import rotasAlunos from './rotas/alunos.js';
@@ -51,6 +53,7 @@ app.use(express.static(pastaPublica));
 
 // Tratamento de erros: transforma erros conhecidos em mensagens que ajudam a corrigir.
 const MENSAGENS_DUPLICADO = {
+  curso_unico: 'Já existe um curso registado com este nome.',
   turma_unica: 'Já existe uma turma com este nome neste ano lectivo.',
   numero_processo_unico: 'Já existe um aluno com este número de processo.',
   email_unico: 'Já existe uma conta com este e-mail.',

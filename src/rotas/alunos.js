@@ -1,4 +1,4 @@
-// Módulo 2 do MVP: alunos de cada turma (com n.º de processo sequencial e eliminação).
+// Módulo 2 do MVP: alunos de cada turma (com n.º sequencial, eliminação e curso).
 import { Router } from 'express';
 import { consulta } from '../db.js';
 import { soCoordenador } from '../autenticacao.js';
@@ -22,10 +22,13 @@ rotas.get('/proximo-numero', async (_req, res) => {
 rotas.get('/', async (req, res) => {
   const turmaId = req.query.turma ? inteiro(req.query.turma, 'Turma') : null;
   const { rows } = await consulta(
-    `SELECT a.id, a.numero_processo AS "numeroProcesso", a.nome, a.turma_id AS "turmaId", t.nome AS turma
-     FROM alunos a JOIN turmas t ON t.id = a.turma_id
-     WHERE ($1::int IS NULL OR a.turma_id = $1)
-     ORDER BY a.numero_processo::text, a.nome`,
+    `SELECT a.id, a.numero_processo AS "numeroProcesso", a.nome, a.turma_id AS "turmaId",
+            t.nome AS turma, t.curso, COALESCE(c.tipo, 'Técnico') AS "tipoCurso"
+       FROM alunos a
+       JOIN turmas t ON t.id = a.turma_id
+       LEFT JOIN cursos c ON lower(trim(c.nome)) = lower(trim(t.curso))
+      WHERE ($1::int IS NULL OR a.turma_id = $1)
+      ORDER BY a.numero_processo::text, a.nome`,
     [turmaId]
   );
   res.json(rows);

@@ -53,6 +53,7 @@ export function mostrarMensagem(texto, tipo = 'erro') {
 
 // Páginas do menu. Cada módulo novo acrescenta aqui a sua página.
 const PAGINAS = [
+  ['cursos.html', 'Cursos'],
   ['turmas.html', 'Turmas'],
   ['alunos.html', 'Alunos'],
 ];
@@ -81,4 +82,47 @@ export async function iniciarPagina() {
 // Lê o parâmetro ?id= do endereço da página.
 export function idDaPagina() {
   return new URLSearchParams(window.location.search).get('id');
+}
+
+
+// Modal acessível de confirmação antes de operações destrutivas (apagar curso, turma ou aluno).
+export function pedirConfirmacao({ titulo = 'Confirmar eliminação', pergunta, detalhe = '', textoConfirmar = 'Sim, eliminar' }) {
+  return new Promise((resolver) => {
+    const anterior = document.getElementById('modal-confirmacao');
+    if (anterior) anterior.remove();
+
+    const dialogo = document.createElement('dialog');
+    dialogo.id = 'modal-confirmacao';
+    dialogo.setAttribute('aria-labelledby', 'modal-conf-titulo');
+    dialogo.setAttribute('aria-describedby', 'modal-conf-texto');
+    dialogo.style.cssText = 'border: 2px solid #0b4f8a; border-radius: 8px; padding: 1.5rem; max-width: 440px; width: 92%; box-shadow: 0 12px 32px rgba(0,0,0,0.25);';
+
+    dialogo.innerHTML = `
+      <h3 id="modal-conf-titulo" style="margin-top: 0; color: #0b4f8a;">${escapar(titulo)}</h3>
+      <p id="modal-conf-texto" style="margin: 0.75rem 0; font-weight: 600;">${escapar(pergunta)}</p>
+      ${detalhe ? `<p style="margin: 0.5rem 0 1rem; color: #444; font-size: 0.95rem;">${escapar(detalhe)}</p>` : ''}
+      <div class="botoes" style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
+        <button type="button" id="btn-conf-cancelar" class="secundario">Cancelar</button>
+        <button type="button" id="btn-conf-sim" style="background: #b42318; border-color: #b42318; color: #fff;">${escapar(textoConfirmar)}</button>
+      </div>
+    `;
+
+    document.body.appendChild(dialogo);
+
+    const fechar = (resposta) => {
+      dialogo.close();
+      dialogo.remove();
+      resolver(resposta);
+    };
+
+    dialogo.querySelector('#btn-conf-cancelar').addEventListener('click', () => fechar(false));
+    dialogo.querySelector('#btn-conf-sim').addEventListener('click', () => fechar(true));
+    dialogo.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      fechar(false);
+    });
+
+    dialogo.showModal();
+    dialogo.querySelector('#btn-conf-cancelar').focus();
+  });
 }

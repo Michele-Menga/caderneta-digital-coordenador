@@ -1,5 +1,5 @@
 
-DROP TABLE IF EXISTS testemunhas, medidas, ocorrencia_alunos, ocorrencias, alunos, turmas, utilizadores CASCADE;
+DROP TABLE IF EXISTS testemunhas, medidas, ocorrencia_alunos, ocorrencias, alunos, turmas, cursos, utilizadores CASCADE;
 
 CREATE TABLE utilizadores (
   id SERIAL PRIMARY KEY,
@@ -9,6 +9,12 @@ CREATE TABLE utilizadores (
   perfil VARCHAR(20) NOT NULL CHECK (perfil IN ('coordenador', 'direccao')),
   activo BOOLEAN NOT NULL DEFAULT TRUE,
   criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE cursos (
+  id SERIAL PRIMARY KEY,
+  nome VARCHAR(80) NOT NULL CONSTRAINT curso_unico UNIQUE,
+  tipo VARCHAR(15) NOT NULL CHECK (tipo IN ('PUNIV', 'Técnico'))
 );
 
 CREATE TABLE turmas (

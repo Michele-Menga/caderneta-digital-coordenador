@@ -1,0 +1,91 @@
+﻿<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turmas — Caderneta Digital</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+  <header>
+    <h1>Caderneta Digital do Coordenador</h1>
+    <nav id="menu" aria-label="Navegação principal"></nav>
+  </header>
+
+  <main id="conteudo">
+    <h2>Turmas</h2>
+    <p id="mensagem" class="mensagem" role="alert" aria-live="assertive" tabindex="-1"></p>
+
+    <section class="so-coordenador" aria-labelledby="titulo-form">
+      <h3 id="titulo-form">Registar nova turma</h3>
+      <form id="form-turma" novalidate>
+        <input type="hidden" id="turma-id" value="">
+
+        <div class="grelha">
+          <div class="campo">
+            <label for="nome">Nome da turma *</label>
+            <input id="nome" name="nome" type="text" maxlength="30" required placeholder="Ex.: 10.ª A">
+          </div>
+
+          <div class="campo">
+            <label for="curso">Curso *</label>
+            <input id="curso" name="curso" type="text" maxlength="80" required placeholder="Ex.: Informática">
+          </div>
+
+          <div class="campo">
+            <label for="classe">Classe *</label>
+            <select id="classe" name="classe" required>
+              <option value="10.ª">10.ª</option>
+              <option value="11.ª">11.ª</option>
+              <option value="12.ª">12.ª</option>
+              <option value="13.ª">13.ª</option>
+            </select>
+            <span class="ajuda">PUNIV: até 12.ª classe; Cursos técnicos: até 13.ª classe.</span>
+          </div>
+
+          <div class="campo">
+            <label for="turno">Turno *</label>
+            <select id="turno" name="turno" required>
+              <option value="Manhã">Manhã</option>
+              <option value="Tarde">Tarde</option>
+              <option value="Noite">Noite</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="ano_lectivo">Ano lectivo *</label>
+            <input id="ano_lectivo" name="ano_lectivo" type="text" maxlength="9" required placeholder="2026/2027" value="2026/2027">
+            <span class="ajuda">Formato AAAA/AAAA (ex.: 2026/2027).</span>
+          </div>
+        </div>
+
+        <div class="botoes">
+          <button type="submit" id="btn-guardar">Guardar turma</button>
+          <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="titulo-lista">
+      <h3 id="titulo-lista">Turmas registadas</h3>
+      <table id="tabela-turmas">
+        <caption>Lista de turmas por ano lectivo</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Curso</th>
+            <th scope="col">Classe</th>
+            <th scope="col">Turno</th>
+            <th scope="col">Ano lectivo</th>
+            <th scope="col" class="so-coordenador">Acções</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-turmas"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module" src="js/turmas.js"></script>
+</body>
+</html>

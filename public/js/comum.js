@@ -1,0 +1,80 @@
+// Funções partilhadas por todas as páginas.
+
+// Faz um pedido à API e devolve os dados. Se a resposta for um erro, lança-o
+// com a mensagem do servidor.
+export async function api(caminho, { metodo = 'GET', dados, semRedireccionar = false } = {}) {
+  const resposta = await fetch(caminho, {
+    method: metodo,
+    headers: dados ? { 'Content-Type': 'application/json' } : {},
+    body: dados ? JSON.stringify(dados) : undefined,
+    credentials: 'same-origin',
+  });
+
+  let corpo = null;
+  try {
+    corpo = await resposta.json();
+  } catch {
+    corpo = null;
+  }
+
+  if (resposta.status === 401 && !semRedireccionar) {
+    window.location.href = 'index.html'; // sem sessão: volta à página de entrada
+    throw new Error('Precisa de entrar no sistema.');
+  }
+
+  if (!resposta.ok) throw new Error(corpo?.erro || 'Ocorreu um erro. Tente de novo.');
+  return corpo;
+}
+
+// Evita que texto escrito por utilizadores seja interpretado como HTML
+// (protecção contra XSS).
+export function escapar(texto) {
+  const trocas = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(texto ?? '').replace(/[&<>"']/g, (c) => trocas[c]);
+}
+
+// Célula de tabela com rótulo (no telemóvel, o rótulo aparece antes do valor).
+export function celula(rotulo, html) {
+  return `<td data-rotulo="${escapar(rotulo)}">${html}</td>`;
+}
+
+// Mostra uma mensagem na zona #mensagem. Os erros recebem o foco, para quem
+// usa teclado ou leitor de ecrã.
+export function mostrarMensagem(texto, tipo = 'erro') {
+  const zona = document.getElementById('mensagem');
+  zona.textContent = texto;
+  zona.className = `mensagem ${tipo}`;
+  if (tipo === 'erro') zona.focus();
+}
+
+// Páginas do menu. Cada módulo novo acrescenta aqui a sua página.
+const PAGINAS = [
+  ['turmas.html', 'Turmas'],
+  ['alunos.html', 'Alunos'],
+];
+
+// Confirma a sessão, monta o menu e marca o perfil no <body>. Devolve o utilizador.
+export async function iniciarPagina() {
+  const eu = await api('/api/eu');
+  document.body.classList.add(`perfil-${eu.perfil}`);
+  const actual = window.location.pathname.split('/').pop();
+  const perfil = eu.perfil === 'coordenador' ? 'coordenador' : 'direcção';
+  const itens = PAGINAS.map(([href, nome]) =>
+    `<li><a href="${href}"${href === actual ? ' aria-current="page"' : ''}>${nome}</a></li>`
+  ).join('');
+
+  document.getElementById('menu').innerHTML =
+    `<ul>${itens}<li><button type="button" id="sair">Sair (${escapar(eu.nome)}, ${perfil})</button></li></ul>`;
+
+  document.getElementById('sair').addEventListener('click', async () => {
+    await api('/api/logout', { metodo: 'POST', semRedireccionar: true });
+    window.location.href = 'index.html';
+  });
+
+  return eu;
+}
+
+// Lê o parâmetro ?id= do endereço da página.
+export function idDaPagina() {
+  return new URLSearchParams(window.location.search).get('id');
+}

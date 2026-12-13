@@ -7,10 +7,19 @@ const selectCurso = document.getElementById('cursoFiltro');
 const selectTurmaForm = document.getElementById('turmaId');
 const filtro = document.getElementById('filtro-turma');
 const linhas = document.getElementById('linhas-alunos');
-
 let alunos = [];
 let todasTurmas = [];
 let cursosFiltrados = [];
+
+function validarContactoInput() {
+  const valor = form.elements.contacto.value;
+  const digitos = valor.replace(/\D/g, '');
+  form.elements.contacto.setCustomValidity(
+    !valor || (digitos.length >= 7 && digitos.length <= 15)
+      ? ''
+      : 'O contacto precisa de ter entre 7 e 15 dígitos.'
+  );
+}
 
 async function carregarProximoNumero() {
   if (form.elements.alunoId.value) return;
@@ -58,12 +67,15 @@ async function carregar() {
   const turma = filtro.value;
   alunos = await api(turma ? `/api/alunos?turma=${turma}` : '/api/alunos');
   if (alunos.length === 0) {
-    linhas.innerHTML = '<tr><td colspan="5">Não há alunos para mostrar.</td></tr>';
+    linhas.innerHTML = '<tr><td colspan="8">Não há alunos para mostrar.</td></tr>';
     return;
   }
   linhas.innerHTML = alunos.map((a) => `<tr>
     ${celula('N.º de processo', escapar(a.numeroProcesso))}
     ${celula('Nome', escapar(a.nome))}
+    ${celula('BI', escapar(a.bi))}
+    ${celula('Morada', escapar(a.morada))}
+    ${celula('Contacto', escapar(a.contacto))}
     ${celula('Curso', `${escapar(a.curso)} (${escapar(a.tipoCurso)})`)}
     ${celula('Turma', escapar(a.turma))}
     ${celula('Acções', `<div class="botoes">
@@ -74,27 +86,70 @@ async function carregar() {
 }
 
 selectTipo.addEventListener('change', () => {
-  carregarCursosPorTipo().catch((erro) => mostrarMensagem(erro.message));
+  carregarCursosPorTipo().catch((erro) => mostrarMensagem(erro.message, 'erro'));
 });
 
 selectCurso.addEventListener('change', () => {
   atualizarSelectTurmasForm();
 });
 
-filtro.addEventListener('change', () => carregar().catch((erro) => mostrarMensagem(erro.message)));
+filtro.addEventListener('change', () => carregar().catch((erro) => mostrarMensagem(erro.message, 'erro')));
+
+form.elements.bi.addEventListener('input', () => {
+  form.elements.bi.value = form.elements.bi.value.toUpperCase();
+  form.elements.bi.setCustomValidity('');
+  mostrarMensagem('', 'sucesso');
+});
+form.elements.contacto.addEventListener('input', validarContactoInput);
+
+document.getElementById('verificar-bi').addEventListener('click', async () => {
+  const bi = form.elements.bi.value.trim().toUpperCase();
+  if (!/^\d{9}[A-Z]{2}\d{3}$/.test(bi)) {
+    form.elements.bi.setCustomValidity('Use 9 dígitos, 2 letras maiúsculas e 3 dígitos.');
+    mostrarMensagem(form.elements.bi.validationMessage, 'erro');
+    return;
+  }
+  form.elements.bi.setCustomValidity('');
+  try {
+    const resultado = await api(`/api/alunos/consultar-bi/${encodeURIComponent(bi)}`);
+    if (resultado.encontrado) {
+      form.elements.nome.value = resultado.nome;
+      if (resultado.morada) form.elements.morada.value = resultado.morada;
+      mostrarMensagem(
+        resultado.morada
+          ? 'Nome e morada encontrados. Confirme os dados antes de gravar.'
+          : 'Nome encontrado. A consulta não forneceu morada; preencha-a manualmente.',
+        'sucesso'
+      );
+    } else {
+      mostrarMensagem('BI válido; preencha os restantes dados manualmente.', 'sucesso');
+    }
+  } catch {
+    mostrarMensagem('Não foi possível consultar o BI. Pode preencher os dados manualmente.', 'erro');
+  }
+});
 
 linhas.addEventListener('click', async (evento) => {
   const btnAlterar = evento.target.closest('[data-alterar]');
   if (btnAlterar) {
     const aluno = alunos.find((a) => a.id === Number(btnAlterar.dataset.alterar));
+    if (!aluno) return;
     form.elements.alunoId.value = aluno.id;
     form.elements.numeroProcesso.value = aluno.numeroProcesso;
     form.elements.nome.value = aluno.nome;
-    selectTipo.value = '';
-    await carregarCursosPorTipo();
-    selectCurso.value = '';
-    atualizarSelectTurmasForm();
-    selectTurmaForm.value = aluno.turmaId;
+    form.elements.bi.value = aluno.bi || '';
+    form.elements.morada.value = aluno.morada || '';
+    form.elements.contacto.value = aluno.contacto || '';
+    selectTipo.value = aluno.tipoCurso || '';
+    try {
+      await carregarCursosPorTipo();
+      selectCurso.value = aluno.curso || '';
+      atualizarSelectTurmasForm();
+      selectTurmaForm.value = aluno.turmaId;
+    } catch (erro) {
+      mostrarMensagem(erro.message, 'erro');
+      return;
+    }
     document.getElementById('titulo-form').textContent = `Alterar aluno ${aluno.nome}`;
     form.elements.nome.focus();
     return;
@@ -103,57 +158,85 @@ linhas.addEventListener('click', async (evento) => {
   const btnApagar = evento.target.closest('[data-apagar]');
   if (btnApagar) {
     const aluno = alunos.find((a) => a.id === Number(btnApagar.dataset.apagar));
+    if (!aluno) return;
     const confirmado = await pedirConfirmacao({
       titulo: 'Apagar aluno',
       pergunta: `Tem a certeza que pretende apagar o aluno "${aluno.nome}"?`,
-      detalhe: `N.º de processo: ${aluno.numeroProcesso} • Turma: ${aluno.turma}. Esta acção não pode ser revertida.`,
+      detalhe: `N.º de processo: ${aluno.numeroProcesso} • Turma: ${aluno.turma}. Os vínculos a ocorrências e as medidas associadas também serão removidos. Esta acção não pode ser revertida.`,
       textoConfirmar: 'Sim, apagar aluno',
     });
     if (!confirmado) return;
     try {
       await api(`/api/alunos/${aluno.id}`, { metodo: 'DELETE' });
       if (Number(form.elements.alunoId.value) === aluno.id) form.reset();
-      mostrarMensagem('Aluno apagado.', 'sucesso');
+      mostrarMensagem('Aluno eliminado com sucesso.', 'sucesso');
       await carregar();
       await carregarProximoNumero();
     } catch (erro) {
-      mostrarMensagem(erro.message);
+      mostrarMensagem(erro.message, 'erro');
     }
   }
 });
 
 form.addEventListener('reset', () => {
   form.elements.alunoId.value = '';
+  form.elements.bi.setCustomValidity('');
+  form.elements.contacto.setCustomValidity('');
   document.getElementById('titulo-form').textContent = 'Registar aluno';
+  mostrarMensagem('', 'sucesso');
   setTimeout(async () => {
     selectTipo.value = '';
-    await carregarCursosPorTipo().catch(() => {});
-    await carregarProximoNumero().catch(() => {});
+    try {
+      await carregarCursosPorTipo();
+      await carregarProximoNumero();
+    } catch (erro) {
+      mostrarMensagem(erro.message, 'erro');
+    }
   }, 0);
 });
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
+  validarContactoInput();
+  if (!form.checkValidity()) {
+    const campoInvalido = form.querySelector(':invalid');
+    mostrarMensagem(campoInvalido?.validationMessage || 'Verifique os dados do formulário.', 'erro');
+    return;
+  }
+  const botaoGravar = form.querySelector('button[type="submit"]');
+  botaoGravar.disabled = true;
   const id = form.elements.alunoId.value;
+  let mensagemSucesso;
   const dados = {
     numeroProcesso: form.elements.numeroProcesso.value,
     nome: form.elements.nome.value,
+    bi: form.elements.bi.value.trim().toUpperCase(),
+    morada: form.elements.morada.value,
+    contacto: form.elements.contacto.value,
     turmaId: selectTurmaForm.value,
   };
   try {
     if (id) {
       await api(`/api/alunos/${id}`, { metodo: 'PUT', dados });
-      form.reset();
-      mostrarMensagem('Aluno alterado.', 'sucesso');
+      mensagemSucesso = 'Aluno alterado com sucesso.';
     } else {
-      const criado = await api('/api/alunos', { metodo: 'POST', dados });
-      form.reset();
-      mostrarMensagem(`Aluno registado com o n.º de processo ${criado.numeroProcesso}.`, 'sucesso');
+      await api('/api/alunos', { metodo: 'POST', dados });
+      mensagemSucesso = 'Aluno registado com sucesso.';
     }
+  } catch (erro) {
+    mostrarMensagem(erro.message, 'erro');
+    return;
+  } finally {
+    botaoGravar.disabled = false;
+  }
+
+  form.reset();
+  mostrarMensagem(mensagemSucesso, 'sucesso');
+  try {
     await carregar();
     await carregarProximoNumero();
   } catch (erro) {
-    mostrarMensagem(erro.message);
+    mostrarMensagem(erro.message, 'erro');
   }
 });
 
@@ -164,5 +247,5 @@ try {
   await carregarProximoNumero();
   await carregar();
 } catch (erro) {
-  mostrarMensagem(erro.message);
+  mostrarMensagem(erro.message, 'erro');
 }

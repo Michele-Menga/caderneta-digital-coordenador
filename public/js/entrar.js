@@ -5,6 +5,7 @@ api('/api/eu', { semRedireccionar: true })
     window.location.href = 'inicio.html';
   })
   .catch((erro) => {
+    if (erro.redireccionando) return;
     if (erro.status !== 401) mostrarMensagem(erro.message);
   });
 
@@ -28,6 +29,7 @@ formulario.addEventListener('submit', async (evento) => {
     });
     window.location.href = 'inicio.html';
   } catch (erro) {
+    if (erro.redireccionando) return;
     document.getElementById('palavraPasse').value = '';
     mostrarMensagem(erro.message);
   } finally {

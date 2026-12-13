@@ -31,6 +31,9 @@ CREATE TABLE alunos (
   id SERIAL PRIMARY KEY,
   numero_processo VARCHAR(20) NOT NULL CONSTRAINT numero_processo_unico UNIQUE,
   nome VARCHAR(120) NOT NULL,
+  bi VARCHAR(14),
+  morada TEXT,
+  contacto VARCHAR(30),
   turma_id INTEGER NOT NULL REFERENCES turmas(id)
 );
 

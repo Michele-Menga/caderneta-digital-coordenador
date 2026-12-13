@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alunos — Caderneta Digital</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+  <header>
+    <h1>Caderneta Digital do Coordenador</h1>
+    <nav id="menu" aria-label="Menu principal"></nav>
+  </header>
+  <main id="conteudo" tabindex="-1">
+    <h2>Alunos</h2>
+    <div id="mensagem" class="mensagem" role="alert" tabindex="-1"></div>
+    <form id="form-aluno" class="so-coordenador" novalidate>
+      <h3 id="titulo-form">Registar aluno</h3>
+      <input type="hidden" name="alunoId">
+      <div class="grelha">
+        <div class="campo">
+          <label for="numeroProcesso">N.º de processo (automático)</label>
+          <input id="numeroProcesso" name="numeroProcesso" readonly aria-describedby="ajuda-numero">
+          <span id="ajuda-numero" class="ajuda">Atribuído automaticamente pela sequência.</span>
+        </div>
+        <div class="campo">
+          <label for="nome">Nome completo</label>
+          <input id="nome" name="nome">
+        </div>
+        <div class="campo">
+          <label for="turmaId">Turma</label>
+          <select id="turmaId" name="turmaId"></select>
+        </div>
+      </div>
+      <div class="botoes">
+        <button type="submit">Gravar aluno</button>
+        <button type="reset" class="secundario">Limpar</button>
+      </div>
+    </form>
+    <div class="campo">
+      <label for="filtro-turma">Mostrar alunos da turma</label>
+      <select id="filtro-turma"></select>
+    </div>
+    <table>
+      <caption>Alunos registados</caption>
+      <thead>
+        <tr>
+          <th scope="col">N.º de processo</th>
+          <th scope="col">Nome</th>
+          <th scope="col">Turma</th>
+          <th scope="col">Acções</th>
+        </tr>
+      </thead>
+      <tbody id="linhas-alunos"></tbody>
+    </table>
+  </main>
+  <script type="module" src="js/alunos.js"></script>
+</body>
+</html>

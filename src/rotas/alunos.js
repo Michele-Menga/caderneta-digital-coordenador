@@ -5,6 +5,23 @@ import { soCoordenador } from '../autenticacao.js';
 import { ErroValidacao, texto, inteiro } from '../validar.js';
 
 const rotas = Router();
+
+let estruturaOk = false;
+async function garantirEstruturaAlunos() {
+  if (estruturaOk) return;
+  await consulta(`
+    CREATE TABLE IF NOT EXISTS cursos (
+      id SERIAL PRIMARY KEY,
+      nome VARCHAR(80) NOT NULL CONSTRAINT curso_unico UNIQUE,
+      tipo VARCHAR(15) NOT NULL CHECK (tipo IN ('PUNIV', 'Técnico'))
+    );
+    ALTER TABLE alunos
+      ADD COLUMN IF NOT EXISTS bi VARCHAR(14),
+      ADD COLUMN IF NOT EXISTS morada TEXT,
+      ADD COLUMN IF NOT EXISTS contacto VARCHAR(30);
+  `);
+  estruturaOk = true;
+}
 const PADRAO_BI_ANGOLANO = /^\d{9}[A-Z]{2}\d{3}$/;
 const MENSAGEM_REGISTO_EXTERNO_INDISPONIVEL =
   'Registo não encontrado na base externa; preencha manualmente.';
@@ -100,6 +117,7 @@ rotas.get('/consultar-bi/:bi', async (req, res) => {
 });
 
 rotas.get('/', async (req, res) => {
+  await garantirEstruturaAlunos();
   const turmaId = req.query.turma ? inteiro(req.query.turma, 'Turma') : null;
   const { rows } = await consulta(
     `SELECT a.id, a.numero_processo AS "numeroProcesso", a.nome, a.turma_id AS "turmaId",

@@ -83,11 +83,53 @@ export function celula(rotulo, html) {
 // Mostra uma mensagem na zona #mensagem. Os erros recebem o foco, para quem
 // usa teclado ou leitor de ecrã.
 export function mostrarMensagem(texto, tipo = 'erro') {
-  if (redireccionamentoEmCurso) return;
-  const zona = document.getElementById('mensagem');
-  zona.textContent = texto;
-  zona.className = `mensagem ${tipo}`;
-  if (tipo === 'erro') zona.focus();
+  if (!texto) return;
+  texto = tipo === 'erro' ? traduzirErroTecnico(texto) : String(texto);
+
+  // Mantém também o elemento #mensagem actualizado para leitores de ecrã
+  const caixa = document.getElementById('mensagem');
+  if (caixa) {
+    caixa.textContent = texto;
+    caixa.className = `mensagem visivel ${tipo}`;
+  }
+
+  let dialogo = document.getElementById('modal-mensagem-global');
+  if (!dialogo) {
+    dialogo = document.createElement('dialog');
+    dialogo.id = 'modal-mensagem-global';
+    dialogo.setAttribute('aria-modal', 'true');
+    document.body.appendChild(dialogo);
+  }
+
+  const ehSucesso = tipo === 'sucesso';
+  const tituloModal = ehSucesso ? 'Operação concluída' : 'Atenção';
+  dialogo.className = `modal-mensagem-global ${ehSucesso ? 'sucesso' : 'erro'}`;
+
+  dialogo.innerHTML = `
+    <form method="dialog">
+      <h3>${escapar(tituloModal)}</h3>
+      <p>${escapar(texto)}</p>
+      <div class="botoes-modal">
+        <button type="submit" value="ok">OK</button>
+      </div>
+    </form>
+  `;
+
+  const btnOk = dialogo.querySelector('button[value="ok"]');
+  const fechar = () => {
+    dialogo.removeEventListener('close', fechar);
+    if (dialogo.open) dialogo.close();
+  };
+
+  dialogo.addEventListener('click', (e) => {
+    if (e.target === dialogo) fechar();
+  });
+  dialogo.addEventListener('close', fechar);
+
+  if (!dialogo.open) {
+    dialogo.showModal();
+  }
+  btnOk.focus();
 }
 
 // Páginas do menu. Cada módulo novo acrescenta aqui a sua página.
@@ -95,10 +137,12 @@ const PAGINAS = [
   ['cursos.html', 'Cursos'],
   ['turmas.html', 'Turmas'],
   ['alunos.html', 'Alunos'],
+  ['ocorrencias.html', 'Ocorrências'],
 ];
 
 // Confirma a sessão, monta o menu e marca o perfil no <body>. Devolve o utilizador.
-export async function iniciarPagina() {
+export async function iniciarPagina(...args) {
+  inserirBotaoVoltar();
   const eu = await api('/api/eu');
   document.body.classList.add(`perfil-${eu.perfil}`);
   const actual = window.location.pathname.split('/').pop();
@@ -164,4 +208,134 @@ export function pedirConfirmacao({ titulo = 'Confirmar eliminação', pergunta, 
     dialogo.showModal();
     dialogo.querySelector('#btn-conf-cancelar').focus();
   });
+}
+
+
+// Modal de confirmação na própria página (sem diálogos nativos do navegador).
+export function confirmarAccao({
+  titulo = 'Confirmar acção',
+  mensagem = 'Tem a certeza que pretende continuar?',
+  aviso = 'Esta acção não pode ser desfeita.',
+  textoConfirmar = 'Confirmar',
+  textoCancelar = 'Cancelar',
+  perigo = true,
+} = {}) {
+  return new Promise((resolver) => {
+    let dialogo = document.getElementById('modal-confirmacao-global');
+    if (!dialogo) {
+      dialogo = document.createElement('dialog');
+      dialogo.id = 'modal-confirmacao-global';
+      dialogo.className = 'modal-confirmacao';
+      dialogo.setAttribute('aria-modal', 'true');
+      document.body.appendChild(dialogo);
+    }
+
+    dialogo.innerHTML = `
+      <form method="dialog">
+        <h3 id="modal-titulo">${escapar(titulo)}</h3>
+        <p id="modal-mensagem">${escapar(mensagem)}</p>
+        ${aviso ? `<p class="aviso-modal">${escapar(aviso)}</p>` : ''}
+        <div class="botoes-modal">
+          <button type="button" value="cancelar" class="secundario">${escapar(textoCancelar)}</button>
+          <button type="submit" value="confirmar" class="${perigo ? 'perigo' : ''}">${escapar(textoConfirmar)}</button>
+        </div>
+      </form>
+    `;
+
+    const btnCancelar = dialogo.querySelector('button[value="cancelar"]');
+    const btnConfirmar = dialogo.querySelector('button[value="confirmar"]');
+
+    const fechar = (resultado) => {
+      dialogo.removeEventListener('close', aoFechar);
+      if (dialogo.open) dialogo.close();
+      resolver(resultado);
+    };
+
+    const aoFechar = () => fechar(dialogo.returnValue === 'confirmar');
+
+    btnCancelar.addEventListener('click', () => fechar(false));
+    dialogo.addEventListener('click', (e) => {
+      if (e.target === dialogo) fechar(false);
+    });
+    dialogo.addEventListener('close', aoFechar);
+
+    dialogo.showModal();
+    btnCancelar.focus();
+  });
+}
+
+
+// Insere botão "← Voltar" no topo de todas as páginas interiores (excepto login e página inicial).
+function inserirBotaoVoltar() {
+  const main = document.querySelector('main');
+  if (!main) return;
+
+  const paginaAtual = window.location.pathname.split('/').pop() || 'index.html';
+  if (paginaAtual === 'index.html' || paginaAtual === 'login.html' || paginaAtual === 'inicio.html' || paginaAtual === '') {
+    return;
+  }
+
+  // Remove links simples antigos "← Voltar..." para substituir pelo botão uniforme
+  const primeiroP = main.querySelector(':scope > p:first-child');
+  let destinoFallback = 'index.html';
+  if (primeiroP) {
+    const linkAntigo = primeiroP.querySelector('a');
+    if (linkAntigo && linkAntigo.textContent.includes('Voltar')) {
+      destinoFallback = linkAntigo.getAttribute('href') || 'index.html';
+      primeiroP.remove();
+    }
+  } else if (paginaAtual === 'aluno.html') {
+    destinoFallback = 'alunos.html';
+  } else if (paginaAtual === 'turma.html') {
+    destinoFallback = 'turmas.html';
+  } else if (paginaAtual === 'ocorrencia.html') {
+    destinoFallback = 'ocorrencias.html';
+  }
+
+  if (main.querySelector('.barra-voltar')) return;
+
+  const barra = document.createElement('div');
+  barra.className = 'barra-voltar';
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.className = 'btn-voltar';
+  botao.textContent = '← Voltar';
+  botao.setAttribute('aria-label', 'Voltar à página anterior');
+
+  botao.addEventListener('click', () => {
+    if (window.history.length > 1 && document.referrer && document.referrer.startsWith(window.location.origin)) {
+      window.history.back();
+    } else {
+      window.location.href = destinoFallback;
+    }
+  });
+
+  barra.appendChild(botao);
+  main.prepend(barra);
+}
+
+
+// Converte qualquer mensagem técnica residual do navegador ou da rede para português claro.
+function traduzirErroTecnico(mensagem) {
+  if (!mensagem) return 'Ocorreu um erro inesperado. Tente novamente.';
+  const m = String(mensagem);
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
+    return 'Não foi possível ligar ao servidor. Verifique se a aplicação está em execução.';
+  }
+  if (/Unexpected token|JSON/i.test(m)) {
+    return 'A resposta recebida do servidor não é válida.';
+  }
+  if (/Internal Server Error/i.test(m)) {
+    return 'Ocorreu um erro interno no servidor. Tente novamente.';
+  }
+  if (/Unauthorized/i.test(m)) {
+    return 'A sua sessão expirou. Inicie sessão novamente.';
+  }
+  if (/Forbidden/i.test(m)) {
+    return 'Não tem permissão para efectuar esta acção.';
+  }
+  if (/Not Found/i.test(m)) {
+    return 'O registo ou recurso pedido não foi encontrado.';
+  }
+  return m;
 }

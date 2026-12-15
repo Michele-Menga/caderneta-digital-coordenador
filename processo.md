@@ -87,7 +87,7 @@ O artigo de Ahmad, Markkula e Oivo é uma revisão sistemática da literatura so
 | --- | --- |
 | 1 (10/12) | Registar na retrospectiva, com base no que aconteceu. |
 | 2 (11/12) | Registar na retrospectiva, com base no que aconteceu. |
-| 3 (12/12) | Registar na retrospectiva, com base no que aconteceu. |
+| 3 (12/12) | WIP chegou a 3, sem ultrapassar o limite; o ciclo do #10 incluiu cerca de 2h à espera do #9. Tornar dependências visíveis na Daily e combinar integração/revisão antes de iniciar trabalho bloqueado. |
 | 4 (13/12) | Registar na retrospectiva, com base no que aconteceu. |
 
 ## Como combinamos o Scrum e o Kanban

@@ -79,6 +79,7 @@ async function carregar() {
     ${celula('Curso', `${escapar(a.curso)} (${escapar(a.tipoCurso)})`)}
     ${celula('Turma', escapar(a.turma))}
     ${celula('Acções', `<div class="botoes">
+      <a href="aluno.html?id=${a.id}">Histórico</a>
       <button type="button" class="secundario so-coordenador" data-alterar="${a.id}" aria-label="Alterar aluno ${escapar(a.nome)}">Alterar</button>
       <button type="button" class="secundario so-coordenador" data-apagar="${a.id}" aria-label="Apagar aluno ${escapar(a.nome)}">Apagar</button>
     </div>`)}

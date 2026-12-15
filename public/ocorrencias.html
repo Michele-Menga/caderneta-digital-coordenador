@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ocorrências — Caderneta Digital</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+  <header>
+    <h1>Caderneta Digital do Coordenador</h1>
+    <nav id="menu" aria-label="Menu principal"></nav>
+  </header>
+  <main id="conteudo" tabindex="-1">
+    <h2>Ocorrências</h2>
+    <div id="mensagem" class="mensagem" role="alert" tabindex="-1"></div>
+    <form id="form-ocorrencia" class="so-coordenador" novalidate>
+      <h3>Nova ocorrência</h3>
+      <div class="grelha">
+        <div class="campo">
+          <label for="dataHora">Data e hora</label>
+          <input id="dataHora" name="dataHora" type="datetime-local">
+        </div>
+        <div class="campo">
+          <label for="local">Local</label>
+          <input id="local" name="local" placeholder="Pátio, sala 12, cantina...">
+        </div>
+      </div>
+      <div class="campo">
+        <label for="descricao">Descrição do que aconteceu</label>
+        <textarea id="descricao" name="descricao" aria-describedby="ajuda-descricao"></textarea>
+        <span id="ajuda-descricao" class="ajuda">Descreva com detalhe: pelo menos 20 caracteres.</span>
+      </div>
+      <fieldset>
+        <legend>Alunos envolvidos (pode escolher de turmas diferentes)</legend>
+        <div class="campo">
+          <label for="filtro-turma">Mostrar alunos da turma</label>
+          <select id="filtro-turma"></select>
+        </div>
+        <div id="lista-alunos" class="alunos-lista"></div>
+      </fieldset>
+      <button type="submit">Gravar ocorrência</button>
+    </form>
+    <table>
+      <caption>Ocorrências registadas (a mais recente primeiro)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Data e hora</th>
+          <th scope="col">Local</th>
+          <th scope="col">Alunos</th>
+          <th scope="col">Detalhe</th>
+        </tr>
+      </thead>
+      <tbody id="linhas-ocorrencias"></tbody>
+    </table>
+  </main>
+  <script type="module" src="js/ocorrencias.js"></script>
+</body>
+</html>

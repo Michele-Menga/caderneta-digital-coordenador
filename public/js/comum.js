@@ -95,6 +95,7 @@ const PAGINAS = [
   ['cursos.html', 'Cursos'],
   ['turmas.html', 'Turmas'],
   ['alunos.html', 'Alunos'],
+  ['ocorrencias.html', 'Ocorrências'],
 ];
 
 // Confirma a sessão, monta o menu e marca o perfil no <body>. Devolve o utilizador.

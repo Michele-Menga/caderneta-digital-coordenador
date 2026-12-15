@@ -14,9 +14,63 @@ const contadorDescricao = document.getElementById('contador-descricao');
 const ESTADOS = { pendente: 'Pendente', resolvida: 'Resolvida' };
 let ocorrencias = [];
 
+const campoDataPt = document.getElementById('dataPt');
+const seletorCalendario = document.getElementById('seletorCalendario');
+const campoHoraPt = document.getElementById('horaPt');
+
 function agoraLocal() {
   const agora = new Date();
   return new Date(agora.getTime() - agora.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+// Máscara automática dd/mm/aaaa enquanto o utilizador digita
+campoDataPt.addEventListener('input', () => {
+  const digitos = campoDataPt.value.replace(/\D/g, '').slice(0, 8);
+  if (digitos.length <= 2) {
+    campoDataPt.value = digitos;
+  } else if (digitos.length <= 4) {
+    campoDataPt.value = `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
+  } else {
+    campoDataPt.value = `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
+  }
+  const iso = dataPtParaIso(campoDataPt.value);
+  if (iso) seletorCalendario.value = iso;
+});
+
+// Sincroniza quando o utilizador escolhe no ícone do calendário
+seletorCalendario.addEventListener('change', () => {
+  if (!seletorCalendario.value) return;
+  const [ano, mes, dia] = seletorCalendario.value.split('-');
+  campoDataPt.value = `${dia}/${mes}/${ano}`;
+});
+
+// Máscara automática hh:mm
+campoHoraPt.addEventListener('input', () => {
+  const digitos = campoHoraPt.value.replace(/\D/g, '').slice(0, 4);
+  if (digitos.length <= 2) {
+    campoHoraPt.value = digitos;
+  } else {
+    campoHoraPt.value = `${digitos.slice(0, 2)}:${digitos.slice(2)}`;
+  }
+});
+
+function dataPtParaIso(valorPt) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valorPt.trim());
+  if (!m) return null;
+  const dia = Number(m[1]);
+  const mes = Number(m[2]);
+  const ano = Number(m[3]);
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  const valida = d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
+  return valida ? `${m[3]}-${m[2]}-${m[1]}` : null;
+}
+
+function horaPtValida(valorHora) {
+  const m = /^(\d{2}):(\d{2})$/.exec(valorHora.trim());
+  if (!m) return false;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  return h >= 0 && h <= 23 && min >= 0 && min <= 59;
 }
 
 function atualizarContador() {
@@ -89,7 +143,13 @@ async function carregarLista() {
 
 function preencherFormularioParaEdicao(o) {
   form.elements.ocorrenciaId.value = o.id;
-  form.elements.dataHora.value = o.dataHoraIso;
+  const [dataIso, horaIso] = (o.dataHoraIso || '').split('T');
+  if (dataIso) {
+    const [ano, mes, dia] = dataIso.split('-');
+    campoDataPt.value = `${dia}/${mes}/${ano}`;
+    seletorCalendario.value = dataIso;
+  }
+  campoHoraPt.value = horaIso || '';
   form.elements.local.value = o.local;
   form.elements.estado.value = o.estado || 'pendente';
   campoDescricao.value = o.descricao || '';
@@ -105,7 +165,7 @@ function preencherFormularioParaEdicao(o) {
 
   tituloForm.textContent = `Editar ocorrência de ${o.dataHora}`;
   btnGravar.textContent = 'Guardar alterações';
-  form.elements.dataHora.focus();
+  campoDataPt.focus();
 }
 
 // Mudança rápida de estado na tabela (Pendente / Resolvida)
@@ -145,18 +205,22 @@ form.addEventListener('reset', () => {
 
 function validarFormulario(dados) {
   const agora = agoraLocal();
-  form.elements.dataHora.max = agora;
+  seletorCalendario.max = agora.slice(0, 10);
 
-  if (!dados.dataHora) {
-    form.elements.dataHora.focus();
-    return 'Preencha o campo «Data e hora».';
+  if (!campoDataPt.value.trim()) {
+    campoDataPt.focus();
+    return 'Preencha o campo «Data» no formato dia/mês/ano.';
   }
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(dados.dataHora)) {
-    form.elements.dataHora.focus();
-    return 'Escolha uma data e hora válidas no calendário.';
+  if (!dataPtParaIso(campoDataPt.value)) {
+    campoDataPt.focus();
+    return 'Indique uma data válida no formato dia/mês/ano (ex.: 15/12/2026).';
+  }
+  if (!campoHoraPt.value.trim() || !horaPtValida(campoHoraPt.value)) {
+    campoHoraPt.focus();
+    return 'Indique uma hora válida no formato 24h (ex.: 14:30).';
   }
   if (dados.dataHora > agora) {
-    form.elements.dataHora.focus();
+    campoDataPt.focus();
     return 'A data e hora não pode ser futura (RN05).';
   }
   if (dados.local.length < 3) {
@@ -179,7 +243,7 @@ form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   const idEdicao = form.elements.ocorrenciaId.value;
   const dados = {
-    dataHora: form.elements.dataHora.value.trim(),
+    dataHora: dataPtParaIso(campoDataPt.value) ? `${dataPtParaIso(campoDataPt.value)}T${campoHoraPt.value.trim()}` : '',
     local: form.elements.local.value.trim(),
     estado: form.elements.estado.value,
     descricao: campoDescricao.value.trim(),
@@ -210,8 +274,8 @@ form.addEventListener('submit', async (evento) => {
 try {
   await iniciarPagina();
   const agora = agoraLocal();
-  form.elements.dataHora.max = agora;
-  form.elements.dataHora.min = `${Number(agora.slice(0, 4)) - 1}-01-01T00:00`;
+  seletorCalendario.max = agora.slice(0, 10);
+  seletorCalendario.min = `${Number(agora.slice(0, 4)) - 1}-01-01`;
   await carregarAlunos();
   await carregarLista();
 

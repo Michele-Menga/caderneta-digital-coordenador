@@ -21,9 +21,17 @@
       <input type="hidden" name="ocorrenciaId">
       <div class="grelha">
         <div class="campo">
-          <label for="dataHora">Data e hora</label>
-          <input id="dataHora" name="dataHora" type="datetime-local" required aria-describedby="ajuda-data">
-          <span id="ajuda-data" class="ajuda">Não pode ser uma data ou hora futura.</span>
+          <label for="dataPt">Data (dia/mês/ano)</label>
+          <div style="display:flex; gap:0.4rem; align-items:center;">
+            <input id="dataPt" name="dataPt" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" required aria-describedby="ajuda-data">
+            <input id="seletorCalendario" type="date" aria-label="Escolher data no calendário" style="width:2.6rem; padding:0.45rem; cursor:pointer;">
+          </div>
+          <span id="ajuda-data" class="ajuda">Formato dia/mês/ano. Não pode ser futura.</span>
+        </div>
+        <div class="campo">
+          <label for="horaPt">Hora (24h)</label>
+          <input id="horaPt" name="horaPt" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" required aria-describedby="ajuda-hora">
+          <span id="ajuda-hora" class="ajuda">Formato 24h (ex.: 14:30).</span>
         </div>
         <div class="campo">
           <label for="local">Local</label>

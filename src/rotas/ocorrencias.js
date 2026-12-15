@@ -1,4 +1,4 @@
-// Módulo 3 do MVP: ocorrências com vários alunos, edição, estado (pendente/resolvida) e validações.
+// Módulo 3 do MVP: ocorrências com vários alunos, validações completas, edição, estado e eliminação.
 import { Router } from 'express';
 import { pool, consulta } from '../db.js';
 import { soCoordenador } from '../autenticacao.js';
@@ -26,7 +26,7 @@ function agoraEmLuanda() {
 function validarDataHoraOcorrencia(valor) {
   const dataHora = texto(valor, 'Data e hora', {
     padrao: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/,
-    ajuda: 'Escolha a data e a hora no calendário.',
+    ajuda: 'Indique uma data válida (dd/mm/aaaa) e uma hora válida (hh:mm).',
   });
 
   const [parteData, parteHora] = dataHora.split('T');
@@ -42,7 +42,7 @@ function validarDataHoraOcorrencia(valor) {
     dataVerificada.getUTCMinutes() === minuto;
 
   if (!dataValida) {
-    throw new ErroValidacao('A data ou hora indicada não é válida no calendário.');
+    throw new ErroValidacao('A data ou hora indicada não existe no calendário.');
   }
 
   const agora = agoraEmLuanda();
@@ -69,6 +69,8 @@ function validarCorpoOcorrencia(corpo = {}) {
   const descricao = texto(corpo.descricao, 'Descrição', {
     min: 20,
     max: 4000,
+    padrao: /[A-Za-zÀ-ÿ0-9]/,
+    ajuda: 'A descrição deve conter texto legível com pelo menos 20 caracteres.',
   });
   const estado = corpo.estado
     ? opcao(corpo.estado, 'Estado', ESTADOS_OCORRENCIA)
@@ -76,6 +78,9 @@ function validarCorpoOcorrencia(corpo = {}) {
 
   if (!Array.isArray(corpo.alunos) || corpo.alunos.length === 0) {
     throw new ErroValidacao('Escolha pelo menos um aluno envolvido (RN01).');
+  }
+  if (corpo.alunos.length > 50) {
+    throw new ErroValidacao('Não é possível associar mais de 50 alunos a uma única ocorrência.');
   }
 
   // new Set remove repetidos: o mesmo aluno não entra duas vezes (RN07).
@@ -90,7 +95,7 @@ rotas.get('/', async (_req, res, next) => {
     await garantirColunaEstadoOcorrencia();
     const { rows } = await consulta(
       `SELECT o.id,
-              to_char(o.data_hora, 'YYYY-MM-DD HH24:MI') AS "dataHora",
+              to_char(o.data_hora, 'DD/MM/YYYY HH24:MI') AS "dataHora",
               to_char(o.data_hora, 'YYYY-MM-DD"T"HH24:MI') AS "dataHoraIso",
               o.local,
               o.descricao,
@@ -115,7 +120,7 @@ rotas.get('/:id', async (req, res, next) => {
     const id = inteiro(req.params.id, 'Ocorrência');
     const { rows } = await consulta(
       `SELECT o.id,
-              to_char(o.data_hora, 'YYYY-MM-DD HH24:MI') AS "dataHora",
+              to_char(o.data_hora, 'DD/MM/YYYY HH24:MI') AS "dataHora",
               to_char(o.data_hora, 'YYYY-MM-DD"T"HH24:MI') AS "dataHoraIso",
               o.local,
               o.descricao,
@@ -176,7 +181,7 @@ rotas.post('/', soCoordenador, async (req, res, next) => {
       );
 
       await cliente.query('COMMIT');
-      res.status(201).json({ id });
+      res.status(201).json({ id, mensagem: 'Ocorrência gravada com sucesso.' });
     } catch (erro) {
       await cliente.query('ROLLBACK');
       throw erro;
@@ -218,7 +223,6 @@ rotas.put('/:id', soCoordenador, async (req, res, next) => {
         return res.status(404).json({ erro: 'Esta ocorrência não existe.' });
       }
 
-      // Remove apenas os alunos desmarcados e insere os novos sem quebrar medidas de alunos mantidos
       await cliente.query(
         'DELETE FROM ocorrencia_alunos WHERE ocorrencia_id = $1 AND NOT (aluno_id = ANY($2::int[]))',
         [id, alunos]
@@ -231,7 +235,7 @@ rotas.put('/:id', soCoordenador, async (req, res, next) => {
       );
 
       await cliente.query('COMMIT');
-      res.json({ id });
+      res.json({ id, mensagem: 'Ocorrência alterada com sucesso.' });
     } catch (erro) {
       await cliente.query('ROLLBACK');
       if (erro.code === '23503') {
@@ -262,7 +266,49 @@ rotas.patch('/:id/estado', soCoordenador, async (req, res, next) => {
     if (resultado.rowCount === 0) {
       return res.status(404).json({ erro: 'Esta ocorrência não existe.' });
     }
-    res.json(resultado.rows[0]);
+    res.json({ ...resultado.rows[0], mensagem: 'Estado da ocorrência alterado com sucesso.' });
+  } catch (erro) {
+    next(erro);
+  }
+});
+
+// DELETE /api/ocorrencias/:id: apagar ocorrência (se não tiver medidas associadas) (só coordenador)
+rotas.delete('/:id', soCoordenador, async (req, res, next) => {
+  try {
+    const id = inteiro(req.params.id, 'Ocorrência');
+
+    const { rows: medidas } = await consulta(
+      'SELECT count(*)::int AS total FROM medidas WHERE ocorrencia_id = $1',
+      [id]
+    );
+    if (medidas[0].total > 0) {
+      return res.status(409).json({
+        erro: 'Não é possível apagar esta ocorrência porque já existem medidas aplicadas associadas. Apague primeiro as medidas.',
+      });
+    }
+
+    const cliente = await pool.connect();
+    try {
+      await cliente.query('BEGIN');
+      await cliente.query('DELETE FROM ocorrencia_alunos WHERE ocorrencia_id = $1', [id]);
+      const resultado = await cliente.query('DELETE FROM ocorrencias WHERE id = $1', [id]);
+      if (resultado.rowCount === 0) {
+        await cliente.query('ROLLBACK');
+        return res.status(404).json({ erro: 'Esta ocorrência não existe ou já foi apagada.' });
+      }
+      await cliente.query('COMMIT');
+      res.json({ mensagem: 'Ocorrência apagada com sucesso.' });
+    } catch (erro) {
+      await cliente.query('ROLLBACK');
+      if (erro.code === '23503') {
+        return res.status(409).json({
+          erro: 'Não é possível apagar esta ocorrência porque tem registos dependentes.',
+        });
+      }
+      throw erro;
+    } finally {
+      cliente.release();
+    }
   } catch (erro) {
     next(erro);
   }

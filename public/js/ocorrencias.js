@@ -1,5 +1,5 @@
-// Página de ocorrências (issue #9): listar, registar, editar e gerir estado (pendente/resolvida).
-import { api, iniciarPagina, mostrarMensagem, escapar, celula } from './comum.js';
+// Página de ocorrências (issue #9): validações completas, pesquisa, edição, estado e eliminação com confirmação.
+import { api, iniciarPagina, mostrarMensagem, escapar, celula, confirmarAccao } from './comum.js';
 
 const form = document.getElementById('form-ocorrencia');
 const tituloForm = document.getElementById('titulo-form');
@@ -10,18 +10,24 @@ const listaAlunos = document.getElementById('lista-alunos');
 const linhas = document.getElementById('linhas-ocorrencias');
 const campoDescricao = document.getElementById('descricao');
 const contadorDescricao = document.getElementById('contador-descricao');
-
-const ESTADOS = { pendente: 'Pendente', resolvida: 'Resolvida' };
-let ocorrencias = [];
-
 const campoDataPt = document.getElementById('dataPt');
 const seletorCalendario = document.getElementById('seletorCalendario');
 const campoHoraPt = document.getElementById('horaPt');
+
+const ESTADOS = { pendente: 'Pendente', resolvida: 'Resolvida' };
+let ocorrencias = [];
+let gravando = false;
 
 function agoraLocal() {
   const agora = new Date();
   return new Date(agora.getTime() - agora.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
+
+function atualizarContador() {
+  contadorDescricao.textContent = String(campoDescricao.value.trim().length);
+}
+
+campoDescricao.addEventListener('input', atualizarContador);
 
 // Máscara automática dd/mm/aaaa enquanto o utilizador digita
 campoDataPt.addEventListener('input', () => {
@@ -37,7 +43,6 @@ campoDataPt.addEventListener('input', () => {
   if (iso) seletorCalendario.value = iso;
 });
 
-// Sincroniza quando o utilizador escolhe no ícone do calendário
 seletorCalendario.addEventListener('change', () => {
   if (!seletorCalendario.value) return;
   const [ano, mes, dia] = seletorCalendario.value.split('-');
@@ -72,12 +77,6 @@ function horaPtValida(valorHora) {
   const min = Number(m[2]);
   return h >= 0 && h <= 23 && min >= 0 && min <= 59;
 }
-
-function atualizarContador() {
-  contadorDescricao.textContent = String(campoDescricao.value.trim().length);
-}
-
-campoDescricao.addEventListener('input', atualizarContador);
 
 async function carregarAlunos() {
   const [turmas, alunos] = await Promise.all([api('/api/turmas'), api('/api/alunos')]);
@@ -137,6 +136,7 @@ async function carregarLista() {
     ${celula('Acções', `<div class="botoes">
       <a href="ocorrencia.html?id=${o.id}" aria-label="Abrir ocorrência de ${escapar(o.dataHora)}">Abrir</a>
       <button type="button" class="secundario so-coordenador" data-alterar="${o.id}" aria-label="Editar ocorrência de ${escapar(o.dataHora)}">Editar</button>
+      <button type="button" class="secundario so-coordenador" data-apagar="${o.id}" aria-label="Apagar ocorrência de ${escapar(o.dataHora)}">Apagar</button>
     </div>`)}
   </tr>`).join('');
 }
@@ -172,12 +172,16 @@ function preencherFormularioParaEdicao(o) {
 linhas.addEventListener('change', async (evento) => {
   const seletor = evento.target.closest('[data-estado-ocorrencia]');
   if (!seletor) return;
+  const idOcorrencia = Number(seletor.dataset.estadoOcorrencia);
+  const novoEstado = seletor.value;
+  const nomeEstado = ESTADOS[novoEstado] || novoEstado;
+
   try {
-    await api(`/api/ocorrencias/${seletor.dataset.estadoOcorrencia}/estado`, {
+    await api(`/api/ocorrencias/${idOcorrencia}/estado`, {
       metodo: 'PATCH',
-      dados: { estado: seletor.value },
+      dados: { estado: novoEstado },
     });
-    mostrarMensagem('Estado da ocorrência actualizado.', 'sucesso');
+    mostrarMensagem(`Estado da ocorrência alterado para «${nomeEstado}».`, 'sucesso');
     await carregarLista();
   } catch (erro) {
     mostrarMensagem(erro.message);
@@ -185,12 +189,59 @@ linhas.addEventListener('change', async (evento) => {
   }
 });
 
-// Clique no botão Editar na tabela
-linhas.addEventListener('click', (evento) => {
-  const botao = evento.target.closest('[data-alterar]');
-  if (!botao) return;
-  const ocorrencia = ocorrencias.find((o) => o.id === Number(botao.dataset.alterar));
-  if (ocorrencia) preencherFormularioParaEdicao(ocorrencia);
+// Cliques nos botões Editar e Apagar na tabela
+linhas.addEventListener('click', async (evento) => {
+  const botaoEditar = evento.target.closest('[data-alterar]');
+  if (botaoEditar) {
+    const ocorrencia = ocorrencias.find((o) => o.id === Number(botaoEditar.dataset.alterar));
+    if (ocorrencia) preencherFormularioParaEdicao(ocorrencia);
+    return;
+  }
+
+  const botaoApagar = evento.target.closest('[data-apagar]');
+  if (botaoApagar) {
+    const ocorrencia = ocorrencias.find((o) => o.id === Number(botaoApagar.dataset.apagar));
+    if (!ocorrencia) return;
+
+    const confirmou = await confirmarAccao({
+      titulo: 'Apagar ocorrência',
+      mensagem: `Tem a certeza que pretende apagar a ocorrência de ${ocorrencia.dataHora} (${ocorrencia.local})?`,
+      aviso: 'Esta acção não pode ser desfeita.',
+      textoConfirmar: 'Sim, apagar',
+      textoCancelar: 'Cancelar',
+    });
+    if (!confirmou) return;
+
+    try {
+      await api(`/api/ocorrencias/${ocorrencia.id}`, { metodo: 'DELETE' });
+      if (Number(form.elements.ocorrenciaId.value) === ocorrencia.id) {
+        form.reset();
+      }
+      mostrarMensagem('Ocorrência apagada com sucesso.', 'sucesso');
+      await carregarLista();
+    } catch (erro) {
+      mostrarMensagem(erro.message);
+    }
+  }
+});
+
+const btnResetOcorrencia = form.querySelector('button[type="reset"]');
+btnResetOcorrencia.addEventListener('click', async (evento) => {
+  const estavaAEditar = Boolean(form.elements.ocorrenciaId.value);
+  if (estavaAEditar) {
+    evento.preventDefault();
+    const confirmou = await confirmarAccao({
+      titulo: 'Cancelar edição',
+      mensagem: 'Deseja cancelar a edição e descartar as alterações não guardadas?',
+      aviso: '',
+      textoConfirmar: 'Descartar alterações',
+      textoCancelar: 'Continuar a editar',
+    });
+    if (!confirmou) return;
+    form.elements.ocorrenciaId.value = '';
+    form.reset();
+    mostrarMensagem('Edição cancelada.', 'sucesso');
+  }
 });
 
 form.addEventListener('reset', () => {
@@ -205,31 +256,58 @@ form.addEventListener('reset', () => {
 
 function validarFormulario(dados) {
   const agora = agoraLocal();
+  const anoAtual = Number(agora.slice(0, 4));
   seletorCalendario.max = agora.slice(0, 10);
 
   if (!campoDataPt.value.trim()) {
     campoDataPt.focus();
-    return 'Preencha o campo «Data» no formato dia/mês/ano.';
+    return 'Preencha o campo «Data» no formato dia/mês/ano (ex.: 15/12/2026).';
   }
-  if (!dataPtParaIso(campoDataPt.value)) {
+  const dataIso = dataPtParaIso(campoDataPt.value);
+  if (!dataIso) {
     campoDataPt.focus();
-    return 'Indique uma data válida no formato dia/mês/ano (ex.: 15/12/2026).';
+    return 'A data indicada é inválida. Use o formato dia/mês/ano (ex.: 15/12/2026).';
   }
-  if (!campoHoraPt.value.trim() || !horaPtValida(campoHoraPt.value)) {
+  const anoDigitado = Number(dataIso.slice(0, 4));
+  if (anoDigitado < anoAtual - 1) {
+    campoDataPt.focus();
+    return `O ano indicado (${anoDigitado}) é demasiado antigo. Verifique a data.`;
+  }
+  if (!campoHoraPt.value.trim()) {
     campoHoraPt.focus();
-    return 'Indique uma hora válida no formato 24h (ex.: 14:30).';
+    return 'Preencha o campo «Hora (24h)» no formato hh:mm (ex.: 14:30).';
+  }
+  if (!horaPtValida(campoHoraPt.value)) {
+    campoHoraPt.focus();
+    return 'Indique uma hora válida no formato 24h entre 00:00 e 23:59.';
   }
   if (dados.dataHora > agora) {
     campoDataPt.focus();
     return 'A data e hora não pode ser futura (RN05).';
   }
+  if (!dados.local) {
+    form.elements.local.focus();
+    return 'Preencha o campo «Local» da ocorrência.';
+  }
   if (dados.local.length < 3) {
     form.elements.local.focus();
-    return 'Preencha o campo «Local» com pelo menos 3 caracteres.';
+    return 'O campo «Local» deve ter pelo menos 3 caracteres.';
+  }
+  if (!/[A-Za-zÀ-ÿ0-9]/.test(dados.local)) {
+    form.elements.local.focus();
+    return 'Indique um local válido com letras ou números.';
+  }
+  if (!dados.descricao) {
+    campoDescricao.focus();
+    return 'Preencha a «Descrição do que aconteceu».';
   }
   if (dados.descricao.length < 20) {
     campoDescricao.focus();
-    return `O campo «Descrição» precisa de pelo menos 20 caracteres (tem ${dados.descricao.length}).`;
+    return `A «Descrição» precisa de pelo menos 20 caracteres (tem actualmente ${dados.descricao.length}).`;
+  }
+  if (!/[A-Za-zÀ-ÿ0-9]/.test(dados.descricao)) {
+    campoDescricao.focus();
+    return 'A «Descrição» deve conter texto legível.';
   }
   if (dados.alunos.length === 0) {
     const primeiroCheck = listaAlunos.querySelector('input[type="checkbox"]');
@@ -241,9 +319,12 @@ function validarFormulario(dados) {
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
+  if (gravando) return;
+
   const idEdicao = form.elements.ocorrenciaId.value;
+  const dataIso = dataPtParaIso(campoDataPt.value);
   const dados = {
-    dataHora: dataPtParaIso(campoDataPt.value) ? `${dataPtParaIso(campoDataPt.value)}T${campoHoraPt.value.trim()}` : '',
+    dataHora: dataIso ? `${dataIso}T${campoHoraPt.value.trim()}` : '',
     local: form.elements.local.value.trim(),
     estado: form.elements.estado.value,
     descricao: campoDescricao.value.trim(),
@@ -256,18 +337,25 @@ form.addEventListener('submit', async (evento) => {
     return;
   }
 
+  gravando = true;
+  btnGravar.disabled = true;
+
   try {
     if (idEdicao) {
       await api(`/api/ocorrencias/${idEdicao}`, { metodo: 'PUT', dados });
+      form.elements.ocorrenciaId.value = '';
       form.reset();
-      mostrarMensagem('Ocorrência alterada com sucesso.', 'sucesso');
+      mostrarMensagem('Ocorrência alterada e guardada com sucesso.', 'sucesso');
       await carregarLista();
     } else {
       const { id } = await api('/api/ocorrencias', { metodo: 'POST', dados });
-      window.location.href = `ocorrencia.html?id=${id}`;
+      window.location.href = `ocorrencia.html?id=${id}&criada=1`;
     }
   } catch (erro) {
     mostrarMensagem(erro.message);
+  } finally {
+    gravando = false;
+    btnGravar.disabled = false;
   }
 });
 
@@ -279,8 +367,13 @@ try {
   await carregarAlunos();
   await carregarLista();
 
-  // Se vier da página de detalhe com ?editar=ID, abre logo em modo edição
-  const editarId = new URLSearchParams(window.location.search).get('editar');
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('apagada') === '1') {
+    mostrarMensagem('Ocorrência apagada com sucesso.', 'sucesso');
+    window.history.replaceState({}, '', 'ocorrencias.html');
+  }
+
+  const editarId = params.get('editar');
   if (editarId) {
     const alvo = ocorrencias.find((o) => o.id === Number(editarId));
     if (alvo) preencherFormularioParaEdicao(alvo);

@@ -1,141 +1,244 @@
-
-import {
-    api,
-    mostrarMensagem,
-    escapar,
-    celula,
-    idDaPagina
-} from './comum.js';
+// Medidas de uma ocorrência (issue #10): validações, registo, edição, estado e eliminação com confirmação.
+import { api, mostrarMensagem, escapar, celula, idDaPagina, confirmarAccao } from './comum.js';
 
 const id = idDaPagina();
-
-const ESTADOS = {
-    pendente: 'Pendente',
-    cumprida: 'Cumprida',
-    nao_cumprida: 'Não cumprida'
-};
-
+const ESTADOS = { pendente: 'Pendente', cumprida: 'Cumprida', nao_cumprida: 'Não cumprida' };
 const seccao = document.getElementById('seccao-medidas');
 
-if (!seccao) {
-    throw new Error('A secção de medidas não foi encontrada na página.');
-}
+if (seccao) {
+  seccao.innerHTML = `
+    <h3 id="titulo-medidas">Medidas aplicadas</h3>
+    <table>
+      <caption>Medidas desta ocorrência</caption>
+      <thead>
+        <tr>
+          <th scope="col">Aluno</th>
+          <th scope="col">Medida</th>
+          <th scope="col">Prazo</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="so-coordenador">Acções</th>
+        </tr>
+      </thead>
+      <tbody id="linhas-medidas"></tbody>
+    </table>
+    <form id="form-medida" class="so-coordenador" novalidate>
+      <h4 id="titulo-form-medida">Registar medida</h4>
+      <input type="hidden" name="medidaId">
+      <div class="grelha">
+        <div class="campo">
+          <label for="medida-aluno">Aluno</label>
+          <select id="medida-aluno" name="alunoId" required></select>
+        </div>
+        <div class="campo">
+          <label for="medida-prazo">Prazo (opcional)</label>
+          <input id="medida-prazo" name="prazo" type="date">
+        </div>
+      </div>
+      <div class="campo">
+        <label for="medida-descricao">Medida aplicada</label>
+        <textarea id="medida-descricao" name="descricao" maxlength="1000" required aria-describedby="ajuda-medida"></textarea>
+        <span id="ajuda-medida" class="ajuda">Por exemplo: advertência escrita, suspensão de 1 dia. Pelo menos 5 caracteres.</span>
+      </div>
+      <div class="botoes">
+        <button type="submit" id="btn-gravar-medida">Registar medida</button>
+        <button type="reset" class="secundario">Limpar / Cancelar</button>
+      </div>
+    </form>`;
 
-seccao.innerHTML = `
-  <h2>Medidas aplicadas</h2>
+  const linhas = document.getElementById('linhas-medidas');
+  const form = document.getElementById('form-medida');
+  const tituloFormMedida = document.getElementById('titulo-form-medida');
+  const btnGravarMedida = document.getElementById('btn-gravar-medida');
+  let medidasLista = [];
+  let gravandoMedida = false;
 
-  <h3>Medidas desta ocorrência</h3>
+  function celulaEstadoMedida(m) {
+    const opcoes = Object.entries(ESTADOS).map(([valor, nome]) =>
+      `<option value="${valor}"${valor === m.estado ? ' selected' : ''}>${nome}</option>`
+    ).join('');
+    return `<span class="so-direccao">${ESTADOS[m.estado] ?? m.estado}</span>
+      <select class="so-coordenador" data-estado-medida="${m.id}" aria-label="Estado da medida de ${escapar(m.aluno)}">${opcoes}</select>`;
+  }
 
-  <table>
-    <thead>
-      <tr>
-        <th>Aluno</th>
-        <th>Medida</th>
-        <th>Prazo</th>
-        <th>Estado</th>
-      </tr>
-    </thead>
-    <tbody id="linhas-medidas">
-      <tr>
-        <td colspan="4">A carregar medidas...</td>
-      </tr>
-    </tbody>
-  </table>
+  async function carregar() {
+    medidasLista = await api(`/api/ocorrencias/${id}/medidas`);
+    if (medidasLista.length === 0) {
+      linhas.innerHTML = '<tr><td colspan="5">Ainda não há medidas registadas.</td></tr>';
+      return;
+    }
+    linhas.innerHTML = medidasLista.map((m) => `<tr>
+        ${celula('Aluno', escapar(m.aluno))}
+        ${celula('Medida', escapar(m.descricao))}
+        ${celula('Prazo', escapar(m.prazo ?? 'Sem prazo'))}
+        ${celula('Estado', celulaEstadoMedida(m))}
+        ${celula('Acções', `<div class="botoes so-coordenador">
+          <button type="button" class="secundario" data-editar-medida="${m.id}">Editar</button>
+          <button type="button" class="secundario" data-apagar-medida="${m.id}">Apagar</button>
+        </div>`)}
+      </tr>`).join('');
+  }
 
-  <h3>Registar medida</h3>
+  linhas.addEventListener('change', async (evento) => {
+    const seletor = evento.target.closest('[data-estado-medida]');
+    if (!seletor) return;
+    const nomeEstado = ESTADOS[seletor.value] || seletor.value;
+    try {
+      await api(`/api/medidas/${seletor.dataset.estadoMedida}/estado`, {
+        metodo: 'PATCH',
+        dados: { estado: seletor.value },
+      });
+      mostrarMensagem(`Estado da medida alterado para «${nomeEstado}».`, 'sucesso');
+      await carregar();
+    } catch (erro) {
+      mostrarMensagem(erro.message);
+      await carregar();
+    }
+  });
 
-  <form id="form-medida">
-    <label for="aluno-medida">Aluno</label>
-    <select id="aluno-medida" name="alunoId" required>
-      <option value="">Escolha o aluno</option>
-    </select>
-
-    <label for="descricao-medida">Medida aplicada</label>
-    <textarea
-      id="descricao-medida"
-      name="descricao"
-      minlength="5"
-      maxlength="1000"
-      placeholder="Por exemplo: advertência escrita, suspensão de 1 dia."
-      required
-    ></textarea>
-
-    <label for="prazo-medida">Prazo (opcional)</label>
-    <input
-      type="date"
-      id="prazo-medida"
-      name="prazo"
-    >
-
-    <button type="submit">Registar medida</button>
-  </form>
-`;
-
-const linhas = document.getElementById('linhas-medidas');
-const form = document.getElementById('form-medida');
-
-async function carregar() {
-    const medidas = await api(`/api/ocorrencias/${id}/medidas`);
-
-    if (medidas.length === 0) {
-        linhas.innerHTML = `
-      <tr>
-        <td colspan="4">Ainda não há medidas registadas.</td>
-      </tr>
-    `;
-        return;
+  linhas.addEventListener('click', async (evento) => {
+    const btnEditar = evento.target.closest('[data-editar-medida]');
+    if (btnEditar) {
+      const m = medidasLista.find((item) => item.id === Number(btnEditar.dataset.editarMedida));
+      if (!m) return;
+      form.elements.medidaId.value = m.id;
+      form.elements.alunoId.value = m.alunoId;
+      form.elements.alunoId.disabled = true;
+      form.elements.descricao.value = m.descricao;
+      form.elements.prazo.value = m.prazoIso || '';
+      tituloFormMedida.textContent = `Editar medida de ${m.aluno}`;
+      btnGravarMedida.textContent = 'Guardar alterações';
+      form.elements.descricao.focus();
+      return;
     }
 
-    linhas.innerHTML = medidas.map((medida) => `
-    <tr>
-      ${celula('Aluno', escapar(medida.aluno))}
-      ${celula('Medida', escapar(medida.descricao))}
-      ${celula('Prazo', escapar(medida.prazo ?? 'Sem prazo'))}
-      ${celula('Estado', escapar(ESTADOS[medida.estado] ?? medida.estado))}
-    </tr>
-  `).join('');
-}
+    const btnApagar = evento.target.closest('[data-apagar-medida]');
+    if (btnApagar) {
+      const m = medidasLista.find((item) => item.id === Number(btnApagar.dataset.apagarMedida));
+      if (!m) return;
 
-form.addEventListener('submit', async (evento) => {
+      const confirmou = await confirmarAccao({
+        titulo: 'Apagar medida aplicada',
+        mensagem: `Tem a certeza que pretende apagar a medida aplicada ao aluno ${m.aluno} («${m.descricao}»)?`,
+        aviso: 'Esta acção não pode ser desfeita.',
+        textoConfirmar: 'Sim, apagar',
+        textoCancelar: 'Cancelar',
+      });
+      if (!confirmou) return;
+
+      try {
+        await api(`/api/medidas/${m.id}`, { metodo: 'DELETE' });
+        if (Number(form.elements.medidaId.value) === m.id) {
+          form.reset();
+        }
+        mostrarMensagem('Medida apagada com sucesso.', 'sucesso');
+        await carregar();
+      } catch (erro) {
+        mostrarMensagem(erro.message);
+      }
+    }
+  });
+
+  const btnResetMedida = form.querySelector('button[type="reset"]');
+  btnResetMedida.addEventListener('click', async (evento) => {
+    const estavaAEditar = Boolean(form.elements.medidaId.value);
+    if (estavaAEditar) {
+      evento.preventDefault();
+      const confirmou = await confirmarAccao({
+        titulo: 'Cancelar edição da medida',
+        mensagem: 'Deseja cancelar a edição da medida e descartar as alterações?',
+        aviso: '',
+        textoConfirmar: 'Descartar alterações',
+        textoCancelar: 'Continuar a editar',
+      });
+      if (!confirmou) return;
+      form.elements.medidaId.value = '';
+      form.reset();
+      mostrarMensagem('Edição da medida cancelada.', 'sucesso');
+    }
+  });
+
+  form.addEventListener('reset', () => {
+    form.elements.medidaId.value = '';
+    form.elements.alunoId.disabled = false;
+    tituloFormMedida.textContent = 'Registar medida';
+    btnGravarMedida.textContent = 'Registar medida';
+  });
+
+  function validarMedida(dados, edicao) {
+    if (!edicao && !dados.alunoId) {
+      form.elements.alunoId.focus();
+      return 'Seleccione o aluno ao qual a medida será aplicada.';
+    }
+    if (!dados.descricao) {
+      form.elements.descricao.focus();
+      return 'Preencha o campo «Medida aplicada».';
+    }
+    if (dados.descricao.length < 5) {
+      form.elements.descricao.focus();
+      return `A «Medida aplicada» deve ter pelo menos 5 caracteres (tem ${dados.descricao.length}).`;
+    }
+    if (!/[A-Za-zÀ-ÿ0-9]/.test(dados.descricao)) {
+      form.elements.descricao.focus();
+      return 'A «Medida aplicada» deve conter texto legível.';
+    }
+    if (dados.prazo) {
+      const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      if (!edicao && dados.prazo < hoje) {
+        form.elements.prazo.focus();
+        return 'O prazo da medida não pode ser anterior à data de hoje.';
+      }
+    }
+    return null;
+  }
+
+  form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
+    if (gravandoMedida) return;
 
+    const medidaId = form.elements.medidaId.value;
     const dados = {
-        alunoId: form.elements.alunoId.value,
-        descricao: form.elements.descricao.value,
-        prazo: form.elements.prazo.value
+      alunoId: form.elements.alunoId.value,
+      descricao: form.elements.descricao.value.trim(),
+      prazo: form.elements.prazo.value,
     };
 
-    try {
-        await api(`/api/ocorrencias/${id}/medidas`, {
-            metodo: 'POST',
-            dados
-        });
+    const erroLocal = validarMedida(dados, Boolean(medidaId));
+    if (erroLocal) {
+      mostrarMensagem(erroLocal);
+      return;
+    }
 
+    gravandoMedida = true;
+    btnGravarMedida.disabled = true;
+
+    try {
+      if (medidaId) {
+        await api(`/api/medidas/${medidaId}`, { metodo: 'PUT', dados });
+        form.elements.medidaId.value = '';
         form.reset();
-        mostrarMensagem('Medida registada.', 'sucesso');
-        await carregar();
+        mostrarMensagem('Medida alterada e guardada com sucesso.', 'sucesso');
+      } else {
+        await api(`/api/ocorrencias/${id}/medidas`, { metodo: 'POST', dados });
+        form.reset();
+        mostrarMensagem('Medida gravada com sucesso.', 'sucesso');
+      }
+      await carregar();
     } catch (erro) {
-        mostrarMensagem(erro.message);
+      mostrarMensagem(erro.message);
+    } finally {
+      gravandoMedida = false;
+      btnGravarMedida.disabled = false;
     }
-});
+  });
 
-async function iniciar() {
-    try {
-        const ocorrencia = await api(`/api/ocorrencias/${id}`);
-
-        form.elements.alunoId.innerHTML = `
-      <option value="">Escolha o aluno</option>
-      ${ocorrencia.alunos.map((aluno) => `
-        <option value="${escapar(aluno.id)}">
-          ${escapar(aluno.nome)}
-        </option>
-      `).join('')}
-    `;
-
-        await carregar();
-    } catch (erro) {
-        mostrarMensagem(erro.message);
-    }
+  try {
+    const ocorrencia = await api(`/api/ocorrencias/${id}`);
+    const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    form.elements.prazo.min = hoje;
+    form.elements.alunoId.innerHTML = '<option value="">Escolha o aluno</option>'
+      + ocorrencia.alunos.map((a) => `<option value="${a.id}">${escapar(a.nome)}</option>`).join('');
+    await carregar();
+  } catch (erro) {
+    mostrarMensagem(erro.message);
+  }
 }
-
-iniciar();

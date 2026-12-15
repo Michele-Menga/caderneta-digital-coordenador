@@ -43,6 +43,7 @@ CREATE TABLE ocorrencias (
   local VARCHAR(100) NOT NULL,
   descricao TEXT NOT NULL,
   registada_por INTEGER NOT NULL REFERENCES utilizadores(id),
+  estado VARCHAR(15) NOT NULL DEFAULT 'pendente' CHECK (estado IN ('pendente', 'resolvida')),
   criada_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

@@ -5,11 +5,25 @@ const form = document.getElementById('form-ocorrencia');
 const filtro = document.getElementById('filtro-turma');
 const listaAlunos = document.getElementById('lista-alunos');
 const linhas = document.getElementById('linhas-ocorrencias');
+const campoDataHora = form.elements.dataHora;
 
-// Não deixa escolher datas futuras no calendário (o servidor também verifica: RN05).
-function agoraLocal() {
-  const agora = new Date();
-  return new Date(agora.getTime() - agora.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+// Angola está em UTC+1 todo o ano, tal como a validação do servidor (RN05).
+function agoraEmLuanda() {
+  return new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 16);
+}
+
+function validarDataHora() {
+  const valor = campoDataHora.value;
+  campoDataHora.setCustomValidity(
+    !valor
+      ? 'Indique a data e hora da ocorrência.'
+      : Number.isNaN(campoDataHora.valueAsNumber)
+        ? 'Indique uma data e hora válida.'
+        : valor > agoraEmLuanda()
+          ? 'A data e hora não pode ser futura.'
+          : ''
+  );
+  return campoDataHora.validity.valid;
 }
 
 async function carregarAlunos() {
@@ -47,8 +61,13 @@ async function carregarLista() {
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
+  if (!validarDataHora()) {
+    mostrarMensagem(campoDataHora.validationMessage);
+    campoDataHora.focus();
+    return;
+  }
   const dados = {
-    dataHora: form.elements.dataHora.value,
+    dataHora: campoDataHora.value,
     local: form.elements.local.value,
     descricao: form.elements.descricao.value,
     alunos: [...form.querySelectorAll('input[name="alunos"]:checked')].map((c) => Number(c.value)),
@@ -63,7 +82,8 @@ form.addEventListener('submit', async (evento) => {
 
 try {
   await iniciarPagina();
-  form.elements.dataHora.max = agoraLocal();
+  campoDataHora.max = agoraEmLuanda();
+  campoDataHora.addEventListener('input', validarDataHora);
   await carregarAlunos();
   await carregarLista();
 } catch (erro) {

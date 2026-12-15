@@ -10,6 +10,7 @@ import { rotasCursos } from './rotas/cursos.js';
 import rotasAlunos from './rotas/alunos.js';
 import rotasOcorrencias from './rotas/ocorrencias.js';
 import rotasMedidas from './rotas/medidas.js';
+import rotasHistorico from './rotas/historico.js';
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use('/api/ocorrencias', rotasOcorrencias);
 app.use('/api', rotasMedidas);
 
 // Módulo 5: histórico do aluno (issue #11)
+app.use('/api/alunos', rotasHistorico);
 
 // Testemunhas (issue #13)
 

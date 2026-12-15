@@ -17,31 +17,50 @@
     <h2>Ocorrências</h2>
     <div id="mensagem" class="mensagem" role="alert" tabindex="-1"></div>
     <form id="form-ocorrencia" class="so-coordenador" novalidate>
-      <h3>Nova ocorrência</h3>
+      <h3 id="titulo-form">Nova ocorrência</h3>
+      <input type="hidden" name="ocorrenciaId">
       <div class="grelha">
         <div class="campo">
           <label for="dataHora">Data e hora</label>
-          <input id="dataHora" name="dataHora" type="datetime-local" required>
+          <input id="dataHora" name="dataHora" type="datetime-local" required aria-describedby="ajuda-data">
+          <span id="ajuda-data" class="ajuda">Não pode ser uma data ou hora futura.</span>
         </div>
         <div class="campo">
           <label for="local">Local</label>
-          <input id="local" name="local" placeholder="Pátio, sala 12, cantina...">
+          <input id="local" name="local" maxlength="100" required placeholder="Pátio, sala 12, cantina..." aria-describedby="ajuda-local">
+          <span id="ajuda-local" class="ajuda">Entre 3 e 100 caracteres.</span>
+        </div>
+        <div class="campo">
+          <label for="estado">Estado da ocorrência</label>
+          <select id="estado" name="estado">
+            <option value="pendente">Pendente</option>
+            <option value="resolvida">Resolvida</option>
+          </select>
         </div>
       </div>
       <div class="campo">
         <label for="descricao">Descrição do que aconteceu</label>
-        <textarea id="descricao" name="descricao" aria-describedby="ajuda-descricao"></textarea>
-        <span id="ajuda-descricao" class="ajuda">Descreva com detalhe: pelo menos 20 caracteres.</span>
+        <textarea id="descricao" name="descricao" maxlength="4000" required aria-describedby="ajuda-descricao"></textarea>
+        <span id="ajuda-descricao" class="ajuda">Descreva com detalhe: pelo menos 20 caracteres (<span id="contador-descricao">0</span>/20 mínimo).</span>
       </div>
       <fieldset>
         <legend>Alunos envolvidos (pode escolher de turmas diferentes)</legend>
-        <div class="campo">
-          <label for="filtro-turma">Mostrar alunos da turma</label>
-          <select id="filtro-turma"></select>
+        <div class="grelha">
+          <div class="campo">
+            <label for="filtro-turma">Mostrar alunos da turma</label>
+            <select id="filtro-turma"></select>
+          </div>
+          <div class="campo">
+            <label for="pesquisa-aluno">Pesquisar aluno por n.º de processo ou nome</label>
+            <input id="pesquisa-aluno" type="search" placeholder="Ex.: 2026001 ou Ana...">
+          </div>
         </div>
         <div id="lista-alunos" class="alunos-lista"></div>
       </fieldset>
-      <button type="submit">Gravar ocorrência</button>
+      <div class="botoes">
+        <button type="submit" id="btn-gravar">Gravar ocorrência</button>
+        <button type="reset" class="secundario">Limpar / Cancelar edição</button>
+      </div>
     </form>
     <table>
       <caption>Ocorrências registadas (a mais recente primeiro)</caption>
@@ -50,7 +69,8 @@
           <th scope="col">Data e hora</th>
           <th scope="col">Local</th>
           <th scope="col">Alunos</th>
-          <th scope="col">Detalhe</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acções</th>
         </tr>
       </thead>
       <tbody id="linhas-ocorrencias"></tbody>

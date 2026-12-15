@@ -21,7 +21,18 @@
       <h3 id="titulo-dados">O que aconteceu</h3>
       <p><strong>Local:</strong> <span id="local"></span></p>
       <p><strong>Registada por:</strong> <span id="registada-por"></span></p>
+      <p>
+        <strong>Estado:</strong>
+        <span id="estado-texto" class="so-direccao"></span>
+        <select id="estado-detalhe" class="so-coordenador" aria-label="Estado da ocorrência">
+          <option value="pendente">Pendente</option>
+          <option value="resolvida">Resolvida</option>
+        </select>
+      </p>
       <p id="descricao"></p>
+      <div class="botoes so-coordenador">
+        <a id="link-editar" class="button secundario" href="ocorrencias.html">Editar ocorrência</a>
+      </div>
     </section>
     <section aria-labelledby="titulo-alunos">
       <h3 id="titulo-alunos">Alunos envolvidos</h3>
@@ -33,6 +44,5 @@
     <section id="seccao-testemunhas" aria-labelledby="titulo-testemunhas"></section>
   </main>
   <script type="module" src="js/ocorrencia.js"></script>
-  <script type="module" src="js/medidas.js"></script>
 </body>
 </html>

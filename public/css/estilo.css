@@ -151,3 +151,122 @@ th { background: var(--suave); }
   td { border: none; padding: .25rem .5rem; }
   td[data-rotulo]::before { content: attr(data-rotulo) ": "; font-weight: 600; }
 }
+
+
+/* Modal de confirmação na própria página (substitui window.confirm) */
+dialog.modal-confirmacao {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 1.5rem;
+  max-width: 28rem;
+  width: calc(100% - 2rem);
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.25);
+}
+dialog.modal-confirmacao::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+dialog.modal-confirmacao h3 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  color: #0b4f8a;
+}
+dialog.modal-confirmacao p {
+  margin: 0.5rem 0;
+  line-height: 1.5;
+}
+dialog.modal-confirmacao .aviso-modal {
+  color: #991b1b;
+  font-size: 0.9rem;
+}
+dialog.modal-confirmacao .botoes-modal {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+dialog.modal-confirmacao button.perigo {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+dialog.modal-confirmacao button.perigo:hover {
+  background: #991b1b;
+}
+
+
+/* Modal central para todas as mensagens (erro, sucesso e aviso) */
+dialog.modal-mensagem-global {
+  border: 1px solid #cbd5e1;
+  border-top: 6px solid #0b4f8a;
+  border-radius: 10px;
+  padding: 1.5rem;
+  max-width: 28rem;
+  width: calc(100% - 2rem);
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 25px 35px -5px rgba(15, 23, 42, 0.35);
+  text-align: left;
+}
+dialog.modal-mensagem-global.erro {
+  border-top-color: #b91c1c;
+}
+dialog.modal-mensagem-global.sucesso {
+  border-top-color: #15803d;
+}
+dialog.modal-mensagem-global::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+dialog.modal-mensagem-global h3 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+}
+dialog.modal-mensagem-global.erro h3 {
+  color: #b91c1c;
+}
+dialog.modal-mensagem-global.sucesso h3 {
+  color: #15803d;
+}
+dialog.modal-mensagem-global p {
+  margin: 0.6rem 0 1.25rem;
+  line-height: 1.5;
+  font-size: 1rem;
+}
+dialog.modal-mensagem-global .botoes-modal {
+  display: flex;
+  justify-content: flex-end;
+}
+dialog.modal-mensagem-global.erro button {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+dialog.modal-mensagem-global.sucesso button {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+
+/* Barra superior com botão Voltar em todas as páginas interiores */
+.barra-voltar {
+  margin-bottom: 1rem;
+}
+.btn-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0b4f8a;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-voltar:hover {
+  background: #e2e8f0;
+  text-decoration: none;
+}

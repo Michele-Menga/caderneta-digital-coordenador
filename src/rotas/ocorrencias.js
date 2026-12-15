@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { pool, consulta } from '../db.js';
 import { soCoordenador } from '../autenticacao.js';
-import { texto, inteiro, ErroValidacao } from '../validar.js';
+import { texto, inteiro, dataHoraLocal, ErroValidacao } from '../validar.js';
 
 const rotas = Router();
 
@@ -65,10 +65,7 @@ rotas.get('/:id', async (req, res, next) => {
 rotas.post('/', soCoordenador, async (req, res, next) => {
   try {
     const corpo = req.body ?? {};
-    const dataHora = texto(corpo.dataHora, 'Data e hora', {
-      padrao: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/,
-      ajuda: 'Escolha a data e a hora no calendário.',
-    });
+    const dataHora = dataHoraLocal(corpo.dataHora);
     if (dataHora > agoraEmLuanda()) {
       throw new ErroValidacao('A data e hora não pode ser futura (RN05).');
     }

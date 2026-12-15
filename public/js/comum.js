@@ -84,6 +84,7 @@ export function celula(rotulo, html) {
 // usa teclado ou leitor de ecrã.
 export function mostrarMensagem(texto, tipo = 'erro') {
   if (!texto) return;
+  texto = tipo === 'erro' ? traduzirErroTecnico(texto) : String(texto);
 
   // Mantém também o elemento #mensagem actualizado para leitores de ecrã
   const caixa = document.getElementById('mensagem');
@@ -311,4 +312,30 @@ function inserirBotaoVoltar() {
 
   barra.appendChild(botao);
   main.prepend(barra);
+}
+
+
+// Converte qualquer mensagem técnica residual do navegador ou da rede para português claro.
+function traduzirErroTecnico(mensagem) {
+  if (!mensagem) return 'Ocorreu um erro inesperado. Tente novamente.';
+  const m = String(mensagem);
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
+    return 'Não foi possível ligar ao servidor. Verifique se a aplicação está em execução.';
+  }
+  if (/Unexpected token|JSON/i.test(m)) {
+    return 'A resposta recebida do servidor não é válida.';
+  }
+  if (/Internal Server Error/i.test(m)) {
+    return 'Ocorreu um erro interno no servidor. Tente novamente.';
+  }
+  if (/Unauthorized/i.test(m)) {
+    return 'A sua sessão expirou. Inicie sessão novamente.';
+  }
+  if (/Forbidden/i.test(m)) {
+    return 'Não tem permissão para efectuar esta acção.';
+  }
+  if (/Not Found/i.test(m)) {
+    return 'O registo ou recurso pedido não foi encontrado.';
+  }
+  return m;
 }

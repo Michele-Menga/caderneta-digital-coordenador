@@ -1,9 +1,26 @@
-// Medidas de uma ocorrência (issue #10): validações, registo, edição, estado e eliminação com confirmação.
+// Medidas de uma ocorrência (issue #10): validações, formato dd/mm/aaaa, edição, estado e eliminação com confirmação.
 import { api, mostrarMensagem, escapar, celula, idDaPagina, confirmarAccao } from './comum.js';
 
 const id = idDaPagina();
 const ESTADOS = { pendente: 'Pendente', cumprida: 'Cumprida', nao_cumprida: 'Não cumprida' };
 const seccao = document.getElementById('seccao-medidas');
+
+function dataPtParaIso(valorPt) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valorPt.trim());
+  if (!m) return null;
+  const dia = Number(m[1]);
+  const mes = Number(m[2]);
+  const ano = Number(m[3]);
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  const valida = d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
+  return valida ? `${m[3]}-${m[2]}-${m[1]}` : null;
+}
+
+function isoParaDataPt(valorIso) {
+  if (!valorIso) return '';
+  const [ano, mes, dia] = valorIso.split('-');
+  return ano && mes && dia ? `${dia}/${mes}/${ano}` : valorIso;
+}
 
 if (seccao) {
   seccao.innerHTML = `
@@ -30,8 +47,12 @@ if (seccao) {
           <select id="medida-aluno" name="alunoId" required></select>
         </div>
         <div class="campo">
-          <label for="medida-prazo">Prazo (opcional)</label>
-          <input id="medida-prazo" name="prazo" type="date">
+          <label for="medida-prazo-pt">Prazo (opcional — dia/mês/ano)</label>
+          <div style="display:flex; gap:0.4rem; align-items:center;">
+            <input id="medida-prazo-pt" name="prazoPt" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa">
+            <input id="medida-prazo-cal" type="date" aria-label="Escolher prazo no calendário" style="width:2.6rem; padding:0.45rem; cursor:pointer;">
+          </div>
+          <span class="ajuda">Deixe em branco se não houver prazo definido.</span>
         </div>
       </div>
       <div class="campo">
@@ -49,8 +70,30 @@ if (seccao) {
   const form = document.getElementById('form-medida');
   const tituloFormMedida = document.getElementById('titulo-form-medida');
   const btnGravarMedida = document.getElementById('btn-gravar-medida');
+  const campoPrazoPt = document.getElementById('medida-prazo-pt');
+  const seletorPrazoCal = document.getElementById('medida-prazo-cal');
+
   let medidasLista = [];
   let gravandoMedida = false;
+
+  // Máscara automática dd/mm/aaaa no campo de prazo
+  campoPrazoPt.addEventListener('input', () => {
+    const digitos = campoPrazoPt.value.replace(/\D/g, '').slice(0, 8);
+    if (digitos.length <= 2) {
+      campoPrazoPt.value = digitos;
+    } else if (digitos.length <= 4) {
+      campoPrazoPt.value = `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
+    } else {
+      campoPrazoPt.value = `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
+    }
+    const iso = dataPtParaIso(campoPrazoPt.value);
+    if (iso) seletorPrazoCal.value = iso;
+  });
+
+  seletorPrazoCal.addEventListener('change', () => {
+    if (!seletorPrazoCal.value) return;
+    campoPrazoPt.value = isoParaDataPt(seletorPrazoCal.value);
+  });
 
   function celulaEstadoMedida(m) {
     const opcoes = Object.entries(ESTADOS).map(([valor, nome]) =>
@@ -104,7 +147,8 @@ if (seccao) {
       form.elements.alunoId.value = m.alunoId;
       form.elements.alunoId.disabled = true;
       form.elements.descricao.value = m.descricao;
-      form.elements.prazo.value = m.prazoIso || '';
+      campoPrazoPt.value = m.prazoIso ? isoParaDataPt(m.prazoIso) : '';
+      seletorPrazoCal.value = m.prazoIso || '';
       tituloFormMedida.textContent = `Editar medida de ${m.aluno}`;
       btnGravarMedida.textContent = 'Guardar alterações';
       form.elements.descricao.focus();
@@ -160,6 +204,7 @@ if (seccao) {
   form.addEventListener('reset', () => {
     form.elements.medidaId.value = '';
     form.elements.alunoId.disabled = false;
+    seletorPrazoCal.value = '';
     tituloFormMedida.textContent = 'Registar medida';
     btnGravarMedida.textContent = 'Registar medida';
   });
@@ -181,10 +226,15 @@ if (seccao) {
       form.elements.descricao.focus();
       return 'A «Medida aplicada» deve conter texto legível.';
     }
-    if (dados.prazo) {
+    if (campoPrazoPt.value.trim()) {
+      const prazoIso = dataPtParaIso(campoPrazoPt.value);
+      if (!prazoIso) {
+        campoPrazoPt.focus();
+        return 'O prazo indicado é inválido. Use o formato dia/mês/ano (ex.: 20/12/2026).';
+      }
       const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      if (!edicao && dados.prazo < hoje) {
-        form.elements.prazo.focus();
+      if (!edicao && prazoIso < hoje) {
+        campoPrazoPt.focus();
         return 'O prazo da medida não pode ser anterior à data de hoje.';
       }
     }
@@ -196,10 +246,11 @@ if (seccao) {
     if (gravandoMedida) return;
 
     const medidaId = form.elements.medidaId.value;
+    const prazoTexto = campoPrazoPt.value.trim();
     const dados = {
       alunoId: form.elements.alunoId.value,
       descricao: form.elements.descricao.value.trim(),
-      prazo: form.elements.prazo.value,
+      prazo: prazoTexto ? dataPtParaIso(prazoTexto) : '',
     };
 
     const erroLocal = validarMedida(dados, Boolean(medidaId));
@@ -234,7 +285,7 @@ if (seccao) {
   try {
     const ocorrencia = await api(`/api/ocorrencias/${id}`);
     const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    form.elements.prazo.min = hoje;
+    seletorPrazoCal.min = hoje;
     form.elements.alunoId.innerHTML = '<option value="">Escolha o aluno</option>'
       + ocorrencia.alunos.map((a) => `<option value="${a.id}">${escapar(a.nome)}</option>`).join('');
     await carregar();

@@ -11,6 +11,8 @@ import rotasAlunos from './rotas/alunos.js';
 import rotasOcorrencias from './rotas/ocorrencias.js';
 import rotasMedidas from './rotas/medidas.js';
 import rotasHistorico from './rotas/historico.js';
+import rotasTestemunhas from './rotas/testemunhas.js';
+import rotasResumo from './rotas/resumo.js';
 
 const app = express();
 
@@ -37,9 +39,11 @@ app.use('/api', rotasMedidas);
 // Módulo 5: histórico do aluno (issue #11)
 app.use('/api/alunos', rotasHistorico);
 
-// Testemunhas (issue #13)
+// Módulo 6: testemunhas e intervenientes (issue #13)
+app.use('/api', rotasTestemunhas);
 
-// Resumo por turma (issue #14)
+// Módulo 7: resumo por turma (issue #14)
+app.use('/api/resumo', rotasResumo);
 
 // Fim das rotas da API
 app.use('/api', (req, res) =>

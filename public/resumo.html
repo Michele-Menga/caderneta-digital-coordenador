@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumo por turma — Caderneta Digital</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+  <header>
+    <h1>Caderneta Digital do Coordenador</h1>
+    <nav id="menu" aria-label="Menu principal"></nav>
+  </header>
+  <main id="conteudo" tabindex="-1">
+    <h2>Resumo de ocorrências por turma</h2>
+    <div id="mensagem" class="mensagem" role="alert" tabindex="-1"></div>
+    <form id="form-resumo" novalidate>
+      <div class="grelha">
+        <div class="campo">
+          <label for="de">De</label>
+          <input id="de" name="de" type="date">
+        </div>
+        <div class="campo">
+          <label for="ate">Até</label>
+          <input id="ate" name="ate" type="date">
+        </div>
+      </div>
+      <button type="submit">Ver resumo</button>
+    </form>
+    <table>
+      <caption id="legenda-resumo">Ocorrências por turma</caption>
+      <thead>
+        <tr>
+          <th scope="col">Turma</th>
+          <th scope="col">Ano lectivo</th>
+          <th scope="col">N.º de ocorrências</th>
+          <th scope="col">N.º de alunos envolvidos</th>
+        </tr>
+      </thead>
+      <tbody id="linhas-resumo"></tbody>
+    </table>
+  </main>
+  <script type="module" src="js/resumo.js"></script>
+</body>
+</html>

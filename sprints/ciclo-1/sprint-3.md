@@ -33,7 +33,7 @@ O incremento demonstrado cobre ocorrências com vários alunos, medidas por alun
 
 O limite de WIP foi respeitado: chegou a 3, mas não o ultrapassou. A espera do #10 pela dependência #9 mostra que o quadro precisa de tornar bloqueios e dependências visíveis mais cedo. Acção de melhoria: explicitar dependências na Daily e combinar integração e revisão antes de puxar trabalho dependente.
 
-Esta retrospectiva actualiza a linha Sprint 3 em [processo.md](../../processo.md), na secção «Desafio a vigiar».
+Este registo faz parte do histórico do Ciclo 1; a retrospectiva actualizada do Ciclo 1 é mantida em [docs/processo/processo-scrum-kanban.md](../../docs/processo/processo-scrum-kanban.md), secção «Histórico — Ciclo 1».
 
 ## Métricas de fluxo
 

@@ -7,23 +7,34 @@ Sprint 2 do Ciclo 2 · grupo G3M1.
 24/12/2026 a 27/12/2026.
 
 ## 3. Objectivo
-A definir na Sprint Planning. _(Sugestão de âmbito, a confirmar pelo PO: concluir a
-integração do trabalho pendente do Ciclo 1 e fechar os módulos do MVP.)_
+**Acessibilidade, testes e estabilização.** Verificar os seis pontos de
+acessibilidade e responsividade, executar os testes dos módulos do MVP, corrigir os
+defeitos encontrados e estabilizar autenticação, permissões e dados fictícios.
 
 ## 4. Product Backlog Items seleccionados
-Item transportado da Sprint 1 (não fechado, por depender de revisão):
 
-| Item | Descrição |
-| --- | --- |
-| PR #68 | Concluir a revisão e a integração da reorganização documental do Ciclo 2 (referencia #63 e #66). |
-
-Os restantes itens a preencher na Sprint Planning.
+| Item | Descrição | Responsável |
+| --- | --- | --- |
+| #25 | Acessibilidade e interface responsiva (6 pontos do Lab02). | Michele |
+| #26 | Testes dos 5 módulos e relatório de testes. | Michele |
+| #69 | Corrigir defeitos encontrados nos testes funcionais. | José |
+| #70 | Validar as permissões dos perfis Coordenador e Direcção. | Adianeth |
+| #71 | Validar autenticação, sessão, logout e protecção das rotas. | Adianeth |
+| #72 | Verificar a integridade dos dados fictícios e a preparação da base de dados. | Michele |
+| #73 | Testar os cenários completos do coordenador e da direcção. | José |
+| #74 | Validar e uniformizar a arquitectura tecnológica do projecto. | José |
 
 ## 5. Sprint Backlog
 | Tarefa | Responsável | Estado |
 | --- | --- | --- |
-| Rever e integrar a PR #68 (reorganização documental do Ciclo 2). | Michele (revisão) · Adianeth | Em revisão |
-| A definir na Sprint Planning. | | |
+| Acessibilidade e interface responsiva (#25). | Michele | A fazer |
+| Testes dos 5 módulos e relatório de testes (#26). | Michele | A fazer |
+| Corrigir defeitos dos testes funcionais (#69). | José | A fazer |
+| Validar permissões de perfis (#70). | Adianeth | A fazer |
+| Validar autenticação, sessão e rotas (#71). | Adianeth | A fazer |
+| Verificar dados fictícios e base de dados (#72). | Michele | A fazer |
+| Testar cenários completos (#73). | José | A fazer |
+| Validar e uniformizar a arquitectura tecnológica (#74). | José | A fazer |
 
 ## 6. Responsáveis
 - Adianeth — Scrum Master e Developer.
@@ -31,7 +42,12 @@ Os restantes itens a preencher na Sprint Planning.
 - Michele — Developer.
 
 ## 7. Critérios de aceitação
-A preencher com os critérios dos itens seleccionados.
+- **Acessibilidade (#25):** contraste, texto alternativo, utilização apenas com
+  teclado, etiquetas dos campos, mensagens de erro úteis e funcionamento em
+  computador e telemóvel (incluindo largura de 360 px).
+- **Testes (#26):** cenários T01 a T17, com resultado esperado e obtido e evidência;
+  cada falha gera uma issue de defeito.
+- Demais critérios a detalhar por issue.
 
 ## 8. Planeamento (Sprint Planning)
 Pendente de realização ou registo.
@@ -45,9 +61,9 @@ Pendente de realização ou registo.
 A preencher.
 
 ## 11. Pull Requests associadas
-- **PR #68** — reorganização documental do Ciclo 2, na branch `docs/63-organizacao-ciclo-2`
-  (transportada da Sprint 1). Referencia #63 e #66 **sem as fechar**. Estado: **em revisão**,
-  à espera de aprovação de outro membro.
+- A **PR #68** (reorganização documental do Ciclo 2) foi **integrada em `main` a
+  23/12/2026**, ainda dentro da Sprint 1 — não transita para esta Sprint.
+- PRs desta Sprint: a registar à medida que forem abertas (uma por issue).
 
 ## 12. Revisões de código
 Rotação: Adianeth revê José; José revê Michele; Michele revê Adianeth.
@@ -73,8 +89,10 @@ A preencher.
 | Tempo de ciclo (3 itens) | | |
 
 ## 18. Problemas e impedimentos
-- A **PR #68** está bloqueada pela protecção da branch `main` (ruleset `proteger-main`),
-  que exige uma revisão aprovada por outro membro antes do merge.
+- Início tardio do Ciclo 2 em relação ao calendário (dias 20–22 sem actividade).
+- Contradição documental sobre a stack (o enunciado descreve Node.js/Express/PostgreSQL;
+  o documento de requisitos indica React + TypeScript e Java/Spring Boot) — a resolver
+  na issue #74 antes de qualquer refactor.
 
 ## 19. Lições aprendidas
 A preencher.

@@ -7,11 +7,21 @@ Sprint 4 do Ciclo 2 · grupo G3M1.
 01/01/2027 a 04/01/2027.
 
 ## 3. Objectivo
-A definir na Sprint Planning. _(Sugestão de âmbito, a confirmar pelo PO: publicação
-(Vercel + Neon) e preparação do relatório.)_
+**Reuniões, relatórios e publicação.** Agendar e gerir reuniões de acompanhamento,
+disponibilizar indicadores e registos anulados, registar a auditoria das medidas e
+publicar a aplicação.
 
 ## 4. Product Backlog Items seleccionados
-A preencher na Sprint Planning.
+
+| Item | Descrição | Responsável |
+| --- | --- | --- |
+| #21 (reabrir) | Agendar reuniões de acompanhamento. | Michele |
+| #78 | Consultar, actualizar e cancelar reuniões. | Michele |
+| #79 | Consultar indicadores agregados de ocorrências. | José |
+| #80 | Consultar ocorrências anuladas e respectivos motivos. | José |
+| #81 | Registar responsável e data de alteração do estado das medidas. | José |
+| #28 | Publicar na Vercel com base de dados Neon. | Adianeth |
+| #82 | Validar a persistência dos dados e o acesso à aplicação publicada. | Adianeth |
 
 ## 5. Sprint Backlog
 | Tarefa | Responsável | Estado |

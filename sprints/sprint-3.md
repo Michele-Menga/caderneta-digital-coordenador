@@ -7,11 +7,20 @@ Sprint 3 do Ciclo 2 · grupo G3M1.
 28/12/2026 a 31/12/2026.
 
 ## 3. Objectivo
-A definir na Sprint Planning. _(Sugestão de âmbito, a confirmar pelo PO: acessibilidade,
-testes e documentação de utilização.)_
+**Encarregados, contactos e histórico.** Registar encarregados de educação e
+associá-los aos alunos, registar contactos com encarregados e disponibilizar o
+histórico por aluno e por encarregado.
 
 ## 4. Product Backlog Items seleccionados
-A preencher na Sprint Planning.
+
+| Item | Descrição | Responsável |
+| --- | --- | --- |
+| #19 (reabrir) | Registar encarregados e associá-los aos alunos. | Michele |
+| #20 (reabrir) | Registar contactos com encarregados. | José |
+| #75 | Consultar os encarregados associados na ficha do aluno. | Michele |
+| #76 | Consultar o histórico de contactos por aluno e encarregado. | José |
+| #77 | Validar campos, associação e integridade dos contactos. | Michele |
+| #27 | Actualizar o README com a documentação técnica, manual e testes. | Adianeth |
 
 ## 5. Sprint Backlog
 | Tarefa | Responsável | Estado |

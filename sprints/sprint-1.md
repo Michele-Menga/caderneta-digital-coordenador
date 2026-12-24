@@ -59,7 +59,12 @@ Pendente de realização ou registo.
 - Criação dos templates `.github/` e `sprints/sprint-1..5.md`.
 
 ## 11. Pull Requests associadas
-Pendente de registo (PR da reorganização: `docs/63-organizacao-ciclo-2`).
+- **PR #68** — reorganização da documentação e do processo Scrum/Kanban para o Ciclo 2,
+  na branch `docs/63-organizacao-ciclo-2`. Referencia #63 e #66 **sem as fechar**: a
+  conclusão depende de revisão e validação pela equipa.
+- Criada a 23/12/2026 (último dia da Sprint 1). Fica **em revisão**; o ruleset
+  `proteger-main` exige a aprovação de outro membro. A revisão e o merge passam para a
+  Sprint 2 (ver [sprint-2.md](./sprint-2.md)).
 
 ## 12. Revisões de código
 Rotação do grupo: Adianeth revê José; José revê Michele; Michele revê Adianeth.

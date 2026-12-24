@@ -11,12 +11,19 @@ A definir na Sprint Planning. _(Sugestão de âmbito, a confirmar pelo PO: concl
 integração do trabalho pendente do Ciclo 1 e fechar os módulos do MVP.)_
 
 ## 4. Product Backlog Items seleccionados
-A preencher na Sprint Planning.
+Item transportado da Sprint 1 (não fechado, por depender de revisão):
+
+| Item | Descrição |
+| --- | --- |
+| PR #68 | Concluir a revisão e a integração da reorganização documental do Ciclo 2 (referencia #63 e #66). |
+
+Os restantes itens a preencher na Sprint Planning.
 
 ## 5. Sprint Backlog
 | Tarefa | Responsável | Estado |
 | --- | --- | --- |
-| A definir | | |
+| Rever e integrar a PR #68 (reorganização documental do Ciclo 2). | Michele (revisão) · Adianeth | Em revisão |
+| A definir na Sprint Planning. | | |
 
 ## 6. Responsáveis
 - Adianeth — Scrum Master e Developer.
@@ -38,7 +45,9 @@ Pendente de realização ou registo.
 A preencher.
 
 ## 11. Pull Requests associadas
-A preencher (com `Closes #n`).
+- **PR #68** — reorganização documental do Ciclo 2, na branch `docs/63-organizacao-ciclo-2`
+  (transportada da Sprint 1). Referencia #63 e #66 **sem as fechar**. Estado: **em revisão**,
+  à espera de aprovação de outro membro.
 
 ## 12. Revisões de código
 Rotação: Adianeth revê José; José revê Michele; Michele revê Adianeth.
@@ -64,7 +73,8 @@ A preencher.
 | Tempo de ciclo (3 itens) | | |
 
 ## 18. Problemas e impedimentos
-A preencher.
+- A **PR #68** está bloqueada pela protecção da branch `main` (ruleset `proteger-main`),
+  que exige uma revisão aprovada por outro membro antes do merge.
 
 ## 19. Lições aprendidas
 A preencher.

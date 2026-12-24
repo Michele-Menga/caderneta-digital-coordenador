@@ -9,11 +9,21 @@ Sprint 5 do Ciclo 2 · grupo G3M1.
 > O prazo autorizado termina a 10/01/2027; os dias 9 e 10 ficam como margem.
 
 ## 3. Objectivo
-A definir na Sprint Planning. _(Sugestão de âmbito, a confirmar pelo PO: fechar o produto,
-recolher evidências e concluir o relatório final.)_
+**Validação final, correcções e entrega.** Executar os testes finais de aceitação,
+rever segurança e dados, fechar a documentação e preparar a entrega e a defesa.
 
 ## 4. Product Backlog Items seleccionados
-A preencher na Sprint Planning.
+
+| Item | Descrição | Responsável |
+| --- | --- | --- |
+| #29 | Preparar o relatório PDF e o e-mail de entrega. | José |
+| #83 | Executar testes finais de aceitação dos cenários do coordenador. | José |
+| #84 | Fazer revisão final de segurança, permissões e dados fictícios. | Michele |
+| #85 | Rever documentação, requisitos e ligações do repositório. | Adianeth |
+| #86 | Preparar demonstração funcional dos módulos implementados. | José |
+| #87 | Preparar a defesa individual dos três membros. | Todos |
+| #88 | Fechar métricas, retrospectiva e documentação final da Sprint. | Adianeth |
+| #89 | Criar a tag de versão final após validação e merge. | Adianeth |
 
 ## 5. Sprint Backlog
 | Tarefa | Responsável | Estado |

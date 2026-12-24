@@ -8,6 +8,7 @@ node_modules/
 
 # Generated and local-only files
 .vercel/
-evidencias/
+# pasta local de capturas na raiz (a documentação de evidências em docs/ é versionada)
+/evidencias/
 coverage/
 dist/

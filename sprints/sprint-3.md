@@ -1,0 +1,76 @@
+# Sprint 3 — Ciclo 2
+
+## 1. Identificação
+Sprint 3 do Ciclo 2 · grupo G3M1.
+
+## 2. Datas
+28/12/2026 a 31/12/2026.
+
+## 3. Objectivo
+A definir na Sprint Planning. _(Sugestão de âmbito, a confirmar pelo PO: acessibilidade,
+testes e documentação de utilização.)_
+
+## 4. Product Backlog Items seleccionados
+A preencher na Sprint Planning.
+
+## 5. Sprint Backlog
+| Tarefa | Responsável | Estado |
+| --- | --- | --- |
+| A definir | | |
+
+## 6. Responsáveis
+- Adianeth — Scrum Master e Developer.
+- José — Product Owner e Developer.
+- Michele — Developer.
+
+## 7. Critérios de aceitação
+A preencher com os critérios dos itens seleccionados.
+
+## 8. Planeamento (Sprint Planning)
+Pendente de realização ou registo.
+
+## 9. Registo de Daily Scrums
+| Data | O que fiz | O que vou fazer | Bloqueios |
+| --- | --- | --- | --- |
+| | | | |
+
+## 10. Trabalho realizado
+A preencher.
+
+## 11. Pull Requests associadas
+A preencher (com `Closes #n`).
+
+## 12. Revisões de código
+Rotação: Adianeth revê José; José revê Michele; Michele revê Adianeth.
+
+## 13. Testes
+A preencher com o resultado da execução.
+
+## 14. Demonstração (Sprint Review)
+Pendente de realização ou registo.
+
+## 15. Resultados
+A preencher.
+
+## 16. Retrospectiva
+A preencher.
+
+## 17. Métricas
+| Medida | Valor | Nota |
+| --- | --- | --- |
+| WIP máximo | | |
+| Throughput | | |
+| Idade do item mais antigo em curso | | |
+| Tempo de ciclo (3 itens) | | |
+
+## 18. Problemas e impedimentos
+A preencher.
+
+## 19. Lições aprendidas
+A preencher.
+
+## 20. Critérios de encerramento
+- Itens do Sprint Backlog cumprem a Definição de Pronto.
+- PRs revistas e aprovadas por outro membro.
+- Tag `sprint-3` (2.º ciclo) criada.
+- Métricas e registos preenchidos.

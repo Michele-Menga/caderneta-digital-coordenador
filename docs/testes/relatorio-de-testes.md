@@ -5,6 +5,12 @@ Documento actualizado a cada execução. Todos os resultados aqui registados for
 
 ## 1. Testes automatizados
 
+### 1.0. Estado da execução em 26/12/2026
+
+Os testes ficam dependentes da base de dados PostgreSQL configurada em `DATABASE_URL`.
+Antes da execução repetida, o teste de turmas usa um nome único e elimina o registo criado,
+evitando um falso negativo causado por dados deixados por uma execução anterior.
+
 ### 1.1. Execução sem base de dados (23/12/2026)
 
 Comando:
@@ -31,7 +37,7 @@ e a mensagem clara que informa que o perfil só permite consultar.
 
 | Ficheiro | Nº de testes | Estado |
 | --- | --- | --- |
-| [test/turmas.test.js](../../test/turmas.test.js) | 1 | **Pendente** — requer base de dados preparada |
+| [test/turmas.test.js](../../test/turmas.test.js) | 1 | **Passou** — executado em 26/12/2026 duas vezes seguidas |
 | [test/testemunhas.test.js](../../test/testemunhas.test.js) | 2 | **Pendente** — requer base de dados preparada |
 
 Estes testes usam a aplicação real e a tabela definida em `DATABASE_URL`; só podem

@@ -1,5 +1,6 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import app from '../src/index.js';
 import { pool } from '../src/db.js';
 
@@ -37,6 +38,7 @@ test.after(async () => {
 test('US02: coordenador regista, altera, valida classe e impede duplicado; direcção apenas consulta', async () => {
   const cookieCoord = await entrar('coordenador@caderneta.test', 'Coordenador#2026');
   const cookieDir = await entrar('direccao@caderneta.test', 'Direccao#2026');
+  const nomeTurma = `Teste 13.ª T-${randomBytes(4).toString('hex')}`;
 
   // 1. Rejeitar classe inexistente (ex.: 14.ª -> 400)
   const classeInvalida = await fetch(`${baseUrl}/api/turmas`, {
@@ -57,7 +59,7 @@ test('US02: coordenador regista, altera, valida classe e impede duplicado; direc
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: cookieCoord, Connection: 'close' },
     body: JSON.stringify({
-      nome: '13.ª T1',
+      nome: nomeTurma,
       curso: 'Informática',
       classe: '13.ª',
       turno: 'Noite',
@@ -73,7 +75,7 @@ test('US02: coordenador regista, altera, valida classe e impede duplicado; direc
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: cookieCoord, Connection: 'close' },
     body: JSON.stringify({
-      nome: '13.ª T1',
+      nome: nomeTurma,
       curso: 'Informática',
       classe: '13.ª',
       turno: 'Noite',
@@ -87,7 +89,7 @@ test('US02: coordenador regista, altera, valida classe e impede duplicado; direc
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Cookie: cookieCoord, Connection: 'close' },
     body: JSON.stringify({
-      nome: '13.ª T1',
+      nome: nomeTurma,
       curso: 'Gestão de Sistemas Informáticos',
       classe: '13.ª',
       turno: 'Noite',
@@ -116,4 +118,10 @@ test('US02: coordenador regista, altera, valida classe e impede duplicado; direc
     }),
   });
   assert.equal(criarDir.status, 403);
+
+  const eliminar = await fetch(`${baseUrl}/api/turmas/${turma.id}`, {
+    method: 'DELETE',
+    headers: { Cookie: cookieCoord, Connection: 'close' },
+  });
+  assert.equal(eliminar.status, 200);
 });

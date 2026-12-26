@@ -29,9 +29,9 @@ defeitos encontrados e estabilizar autenticação, permissões e dados fictício
 | --- | --- | --- |
 | Acessibilidade e interface responsiva (#25). | Michele | A fazer |
 | Testes dos 5 módulos e relatório de testes (#26). | Michele | A fazer |
-| Corrigir defeitos dos testes funcionais (#69). | José | A fazer |
-| Validar permissões de perfis (#70). | Adianeth | A fazer |
-| Validar autenticação, sessão e rotas (#71). | Adianeth | A fazer |
+| Corrigir defeitos dos testes funcionais (#69). | José | Em curso |
+| Validar permissões de perfis (#70). | Adianeth | Em curso |
+| Validar autenticação, sessão e rotas (#71). | Adianeth | Em curso |
 | Verificar dados fictícios e base de dados (#72). | Michele | A fazer |
 | Testar cenários completos (#73). | José | A fazer |
 | Validar e uniformizar a arquitectura tecnológica (#74). | José | A fazer |
@@ -50,26 +50,35 @@ defeitos encontrados e estabilizar autenticação, permissões e dados fictício
 - Demais critérios a detalhar por issue.
 
 ## 8. Planeamento (Sprint Planning)
-Pendente de realização ou registo.
+Sprint em curso. Estado do quadro: **3 / 3 itens em curso** (#69, #70 e #71),
+em linha com o limite WIP máximo de 3.
 
 ## 9. Registo de Daily Scrums
 | Data | O que fiz | O que vou fazer | Bloqueios |
 | --- | --- | --- | --- |
-| | | | |
+| 26/12/2026 | Validação da sessão, das páginas protegidas e das permissões; correção do defeito repetível no teste de turmas. | Rever e integrar as PRs #69, #70 e #71; concluir a validação dos cenários pendentes. | Revisão por outro membro antes do merge. |
 
 ## 10. Trabalho realizado
-A preencher.
+Em curso:
+- #69 — defeito repetível no teste de turmas identificado e corrigido com nome único e limpeza.
+- #70 — teste reforçado para confirmar que Direcção recebe 403 e mensagem clara.
+- #71 — páginas internas passam a exigir sessão no servidor.
 
 ## 11. Pull Requests associadas
 - A **PR #68** (reorganização documental do Ciclo 2) foi **integrada em `main` a
   23/12/2026**, ainda dentro da Sprint 1 — não transita para esta Sprint.
-- PRs desta Sprint: a registar à medida que forem abertas (uma por issue).
+- PR #94 — validação e protecção das páginas da issue #71.
+- PR #95 — correção do defeito do teste de turmas da issue #69.
+- PR desta Sprint #70 — a registar após abertura.
 
 ## 12. Revisões de código
 Rotação: Adianeth revê José; José revê Michele; Michele revê Adianeth.
 
 ## 13. Testes
-A preencher com o resultado da execução.
+Em 26/12/2026:
+- `node --test test/autenticacao.test.js`: 10/10 passaram.
+- `node --test test/turmas.test.js`: passou em duas execuções consecutivas.
+- Suite completa com PostgreSQL: a execução restante depende da preparação/revisão do ambiente.
 
 ## 14. Demonstração (Sprint Review)
 Pendente de realização ou registo.
@@ -83,7 +92,7 @@ A preencher.
 ## 17. Métricas
 | Medida | Valor | Nota |
 | --- | --- | --- |
-| WIP máximo | | |
+| WIP máximo | 3 | Limite cumprido: #69, #70 e #71 |
 | Throughput | | |
 | Idade do item mais antigo em curso | | |
 | Tempo de ciclo (3 itens) | | |

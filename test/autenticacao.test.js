@@ -171,6 +171,9 @@ test('direcção não pode usar uma rota reservada ao coordenador', async () => 
       headers: { Cookie: cookie, Connection: 'close' },
     });
     assert.equal(resposta.status, 403);
+    assert.deepEqual(await resposta.json(), {
+      erro: 'O seu perfil só permite consultar. Peça ao coordenador para fazer esta alteração.',
+    });
   } finally {
     await servidor.fechar();
   }

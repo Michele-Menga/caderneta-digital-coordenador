@@ -24,6 +24,9 @@ Cobrem: login válido, cookie `Secure` em produção, erro genérico de credenci
 e logout, perfil direcção bloqueado (403), conta inactiva, validação antes da BD, segredo
 JWT curto/ausente e validação de datas.
 
+Em 26/12/2026 foi reforçada a evidência da Direcção: o teste confirma o estado HTTP 403
+e a mensagem clara que informa que o perfil só permite consultar.
+
 ### 1.2. Testes que precisam de base de dados
 
 | Ficheiro | Nº de testes | Estado |

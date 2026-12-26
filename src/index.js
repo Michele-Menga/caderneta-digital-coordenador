@@ -4,7 +4,11 @@ import cookieParser from 'cookie-parser';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ErroValidacao } from './validar.js';
-import { rotasAutenticacao, exigirSessao } from './autenticacao.js';
+import {
+  rotasAutenticacao,
+  exigirSessao,
+  exigirSessaoNaPagina,
+} from './autenticacao.js';
 import { rotasTurmas } from './turmas.js';
 import { rotasCursos } from './rotas/cursos.js';
 import rotasAlunos from './rotas/alunos.js';
@@ -56,6 +60,24 @@ const pastaPublica = path.join(
   '..',
   'public'
 );
+
+const PAGINAS_PROTEGIDAS = new Set([
+  '/inicio.html',
+  '/cursos.html',
+  '/turmas.html',
+  '/alunos.html',
+  '/aluno.html',
+  '/ocorrencias.html',
+  '/ocorrencia.html',
+  '/resumo.html',
+]);
+
+app.use((req, res, next) => {
+  if (PAGINAS_PROTEGIDAS.has(req.path)) {
+    return exigirSessaoNaPagina(req, res, next);
+  }
+  return next();
+});
 
 app.use(express.static(pastaPublica));
 

@@ -4,11 +4,13 @@ import { after, before, test } from 'node:test';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import {
   criarRotasAutenticacao,
   exigirSessao,
   soCoordenador,
 } from '../src/autenticacao.js';
+import app from '../src/index.js';
 import { ErroValidacao } from '../src/validar.js';
 
 const palavraPasseTeste = '  Palavra-Passe-Teste-2026  ';
@@ -215,6 +217,43 @@ test('credenciais inválidas são rejeitadas antes da consulta à base de dados'
     assert.equal(consultas, 0);
   } finally {
     await servidor.fechar();
+  }
+});
+
+test('páginas protegidas rejeitam acesso sem sessão activa', async () => {
+  const servidor = app.listen(0, '127.0.0.1');
+  await new Promise((resolve, reject) => {
+    servidor.once('listening', resolve);
+    servidor.once('error', reject);
+  });
+
+  try {
+    const url = `http://127.0.0.1:${servidor.address().port}`;
+    const semSessao = await fetch(`${url}/inicio.html`, {
+      redirect: 'manual',
+      headers: { Connection: 'close' },
+    });
+    assert.equal(semSessao.status, 302);
+    assert.equal(semSessao.headers.get('location'), '/index.html');
+
+    const token = jwt.sign(
+      { id: 1, nome: 'Coordenadora Exemplo', perfil: 'coordenador' },
+      process.env.JWT_SEGREDO,
+      {
+        algorithm: 'HS256',
+        audience: 'caderneta-digital',
+        issuer: 'caderneta-digital',
+        expiresIn: '8h',
+      }
+    );
+    const comSessao = await fetch(`${url}/inicio.html`, {
+      headers: { Cookie: `sessao=${token}`, Connection: 'close' },
+    });
+    assert.equal(comSessao.status, 200);
+  } finally {
+    await new Promise((resolve, reject) => {
+      servidor.close((erro) => erro ? reject(erro) : resolve());
+    });
   }
 });
 

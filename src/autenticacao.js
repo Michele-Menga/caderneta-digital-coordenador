@@ -147,6 +147,17 @@ export function exigirSessao(req, res, next) {
   return next();
 }
 
+export function exigirSessaoNaPagina(req, res, next) {
+  if (!req.cookies?.[NOME_COOKIE]) {
+    return res.redirect(302, '/index.html');
+  }
+
+  return exigirSessao(req, res, (erro) => {
+    if (erro) return next(erro);
+    return next();
+  });
+}
+
 export function soCoordenador(req, res, next) {
   if (!req.utilizador) {
     return res.status(401).json({ erro: 'Precisa de entrar no sistema.' });

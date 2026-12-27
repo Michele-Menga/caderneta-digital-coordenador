@@ -4,6 +4,10 @@ Este documento inventaria onde encontrar as evidências reais que comprovam o pr
 desenvolvimento do grupo G3M1. **Não são usadas capturas falsas nem imagens da Internet;**
 a equipa recolhe as capturas reais na interface do GitHub e durante as demonstrações.
 
+O plano operacional detalhado da continuação do ciclo está em
+[guia-continuacao-ciclo2.md](../../docs/guias/guia-continuacao-ciclo2.md) e na sua
+[versão PDF](../../docs/guias/guia-continuacao-ciclo2.pdf).
+
 A avaliação do professor divide-se em Processo (40%), Produto (30%) e Defesa individual
 (30%).
 

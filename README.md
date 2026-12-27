@@ -52,6 +52,7 @@ reuniões (RF12–RF15).
 | [Requisitos não funcionais](docs/requisitos/requisitos-nao-funcionais.md) | Usabilidade, segurança, etc. |
 | [Casos de uso](docs/requisitos/casos-de-uso.md) | Casos de uso e diagrama. |
 | [Processo Scrum/Kanban](docs/processo/processo-scrum-kanban.md) | Como a equipa trabalha. |
+| [Guia de continuação do Ciclo 2](docs/guias/guia-continuacao-ciclo2.md) | Plano operacional dia-a-dia, PRs, testes, capturas, publicação e entrega. |
 
 ### Estrutura do repositório
 

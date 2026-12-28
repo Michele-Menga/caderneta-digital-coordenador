@@ -1,4 +1,4 @@
-
+﻿
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import path from 'node:path';
@@ -17,6 +17,7 @@ import rotasMedidas from './rotas/medidas.js';
 import rotasHistorico from './rotas/historico.js';
 import rotasTestemunhas from './rotas/testemunhas.js';
 import rotasResumo from './rotas/resumo.js';
+import rotasContactos from './rotas/contactos.js';
 
 const app = express();
 
@@ -25,36 +26,39 @@ app.use(cookieParser());
 
 app.get('/api/saude', (req, res) => res.json({ estado: 'ok' }));
 
-// Módulo 1: autenticação e perfis (issue #6)
+// MÃ³dulo 1: autenticaÃ§Ã£o e perfis (issue #6)
 app.use('/api', rotasAutenticacao);
 app.use('/api', exigirSessao);
 
-// Módulo 2: turmas (issue #7)
+// MÃ³dulo 2: turmas (issue #7)
 app.use('/api', rotasCursos);
 app.use('/api', rotasTurmas);
 app.use('/api/alunos', rotasAlunos);
 
-// Módulo 3: ocorrências (issue #9)
+// MÃ³dulo 3: ocorrÃªncias (issue #9)
 app.use('/api/ocorrencias', rotasOcorrencias);
 
-// Módulo 4: medidas (issue #10)
+// MÃ³dulo 4: medidas (issue #10)
 app.use('/api', rotasMedidas);
 
-// Módulo 5: histórico do aluno (issue #11)
+// MÃ³dulo 5: histÃ³rico do aluno (issue #11)
 app.use('/api/alunos', rotasHistorico);
 
-// Módulo 6: testemunhas e intervenientes (issue #13)
+// MÃ³dulo 6: testemunhas e intervenientes (issue #13)
 app.use('/api', rotasTestemunhas);
 
-// Módulo 7: resumo por turma (issue #14)
+// Módulo 8: histórico de contactos por aluno e encarregado (issue #76)
+app.use('/api', rotasContactos);
+
+// MÃ³dulo 7: resumo por turma (issue #14)
 app.use('/api/resumo', rotasResumo);
 
 // Fim das rotas da API
 app.use('/api', (req, res) =>
-  res.status(404).json({ erro: 'Este endereço da API não existe.' })
+  res.status(404).json({ erro: 'Este endereÃ§o da API nÃ£o existe.' })
 );
 
-// Páginas públicas
+// PÃ¡ginas pÃºblicas
 const pastaPublica = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   '..',
@@ -82,10 +86,10 @@ app.use((req, res, next) => {
 app.use(express.static(pastaPublica));
 
 const MENSAGENS_DUPLICADO = {
-  curso_unico: 'Já existe um curso registado com este nome.',
-  turma_unica: 'Já existe uma turma com este nome neste ano lectivo.',
-  numero_processo_unico: 'Já existe um aluno com este número de processo.',
-  email_unico: 'Já existe uma conta com este e-mail.',
+  curso_unico: 'JÃ¡ existe um curso registado com este nome.',
+  turma_unica: 'JÃ¡ existe uma turma com este nome neste ano lectivo.',
+  numero_processo_unico: 'JÃ¡ existe um aluno com este nÃºmero de processo.',
+  email_unico: 'JÃ¡ existe uma conta com este e-mail.',
 };
 
 app.use((erro, req, res, next) => {
@@ -95,19 +99,19 @@ app.use((erro, req, res, next) => {
 
   if (erro.type === 'entity.parse.failed') {
     return res.status(400).json({
-      erro: 'Pedido inválido: os dados não estão em JSON.'
+      erro: 'Pedido invÃ¡lido: os dados nÃ£o estÃ£o em JSON.'
     });
   }
 
   if (erro.code === '23505') {
     return res.status(409).json({
-      erro: MENSAGENS_DUPLICADO[erro.constraint] ?? 'Este registo já existe.'
+      erro: MENSAGENS_DUPLICADO[erro.constraint] ?? 'Este registo jÃ¡ existe.'
     });
   }
 
   if (erro.code === '23503') {
     return res.status(400).json({
-      erro: 'Um dos registos escolhidos não existe. Actualize a página e escolha de novo.'
+      erro: 'Um dos registos escolhidos nÃ£o existe. Actualize a pÃ¡gina e escolha de novo.'
     });
   }
 
@@ -131,3 +135,4 @@ if (!process.env.VERCEL && import.meta.url === ficheiroExecutado) {
 }
 
 export default app;
+

@@ -102,26 +102,47 @@ test('US02: coordenador regista, altera, valida classe e impede duplicado; direc
 
   // 5. Direcção pode listar (200) mas não pode criar (403)
   const listarDir = await fetch(`${baseUrl}/api/turmas`, {
-    headers: { Cookie: cookieDir, Connection: 'close' },
+  headers: { Cookie: cookieDir, Connection: 'close' },
   });
   assert.equal(listarDir.status, 200);
 
   const criarDir = await fetch(`${baseUrl}/api/turmas`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: cookieDir, Connection: 'close' },
-    body: JSON.stringify({
-      nome: '10.ª X',
-      curso: 'Contabilidade',
-      classe: '10.ª',
-      turno: 'Manhã',
-      ano_lectivo: '2026/2027',
-    }),
+  method: 'POST',
+  headers: {
+  'Content-Type': 'application/json',
+  Cookie: cookieDir,
+  Connection: 'close',
+  },
+  body: JSON.stringify({
+  nome: '10.ª X',
+  curso: 'Contabilidade',
+  classe: '10.ª',
+  turno: 'Manhã',
+  ano_lectivo: '2026/2027',
+  }),
   });
   assert.equal(criarDir.status, 403);
 
-  const eliminar = await fetch(`${baseUrl}/api/turmas/${turma.id}`, {
-    method: 'DELETE',
-    headers: { Cookie: cookieCoord, Connection: 'close' },
+  const alterarDir = await fetch(`${baseUrl}/api/turmas/${turma.id}`, {
+  method: 'PUT',
+  headers: {
+  'Content-Type': 'application/json',
+  Cookie: cookieDir,
+  Connection: 'close',
+  },
+  body: JSON.stringify({
+  nome: nomeTurma,
+  curso: 'Informática',
+  classe: '13.ª',
+  turno: 'Noite',
+  ano_lectivo: '2026/2027',
+  }),
   });
-  assert.equal(eliminar.status, 200);
+  assert.equal(alterarDir.status, 403);
+
+  const eliminarDir = await fetch(`${baseUrl}/api/turmas/${turma.id}`, {
+  method: 'DELETE',
+  headers: { Cookie: cookieDir, Connection: 'close' },
+  });
+  assert.equal(eliminarDir.status, 403);
 });

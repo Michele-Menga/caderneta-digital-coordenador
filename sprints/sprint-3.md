@@ -39,9 +39,11 @@ A preencher com os critérios dos itens seleccionados.
 Pendente de realização ou registo.
 
 ## 9. Registo de Daily Scrums
+
 | Data | O que fiz | O que vou fazer | Bloqueios |
 | --- | --- | --- | --- |
-| | | | |
+| 30/12/2026 | **Michele:** Concluí a implementação da issue #75, relativa à consulta e gestão de encarregados na ficha do aluno. **José:** Implementou a issue #76, permitindo consultar o histórico de contactos por aluno e encarregado, incluindo migração SQL, rotas protegidas e testes automatizados (16/16 testes a passar). | **Michele:** Iniciar a issue #77, relativa à validação dos campos, associação e integridade dos contactos. **José:** Finalizar a documentação técnica da funcionalidade e acompanhar a revisão e integração das alterações. | **Michele:** Nenhum. **José:** Nenhum. |
+| 31/12/2026 | **Michele:** Analisei as rotas de contactos, os testes automatizados e o estado do Git, preparando a implementação da issue #77, última issue da Sprint 3. **José:** Concluiu a issue #76, com Pull Request #100 integrado na main, disponibilizando o histórico de contactos por aluno e encarregado. | **Michele:** Implementar as validações dos campos obrigatórios, garantir associações válidas entre contactos, alunos e encarregados, reforçar os testes automatizados e concluir a issue #77. **José:** Apoiar a verificação da funcionalidade integrada e dar continuidade às actividades previstas no Sprint Backlog. | **Michele:** Nenhum identificado até ao momento. **José:** Nenhum. |
 
 ## 10. Trabalho realizado
 A preencher.

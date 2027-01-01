@@ -40,9 +40,13 @@ A preencher com os critérios dos itens seleccionados.
 Pendente de realização ou registo.
 
 ## 9. Registo de Daily Scrums
-| Data | O que fiz | O que vou fazer | Bloqueios |
+### Daily Scrum — 01/01/2027, 16h00
+
+| Membro | O que já fiz até à Daily | O que vou fazer | Bloqueios |
 | --- | --- | --- | --- |
-| | | | |
+| Adianeth | Ainda não avancei com #82. | Hoje vou validar a persistência dos dados e o acesso à aplicação publicada (#82). | Não tenho bloqueios. |
+| Michele | Ainda não avancei com #78. | Hoje vou tratar da consulta, actualização e cancelamento de reuniões (#78), e pedir a reabertura de #21. | Preciso que #21 seja reaberta no GitHub para acompanhar o trabalho. |
+| José | #79 continua em aberto. | Hoje vou concluir os indicadores (#79) e avançar a consulta de ocorrências anuladas (#80) e o histórico de alterações das medidas (#81). | Não tenho bloqueios. |
 
 ## 10. Trabalho realizado
 A preencher.

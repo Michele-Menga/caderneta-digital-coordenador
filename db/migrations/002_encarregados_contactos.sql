@@ -1,4 +1,4 @@
-﻿CREATE TABLE IF NOT EXISTS encarregados (
+CREATE TABLE IF NOT EXISTS encarregados (
   id SERIAL PRIMARY KEY,
   nome VARCHAR(120) NOT NULL,
   parentesco VARCHAR(40),

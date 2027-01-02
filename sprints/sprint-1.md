@@ -63,8 +63,8 @@ trabalho sem evidência.
   - Contribuiu com as branches funcionais `12-estado-medidas`, `14-resumo` e
     `13-testemunhas`, integradas em `main` pelos PRs #60, #61 e #62.
 
-> **Lacuna assinalada.** Não existe registo de horas, dailies ou actas que permita
-> repartir o esforço por tempo. A separação acima é por artefactos, não por horas.
+> **Lacuna assinalada.** Não existe registo de horas de trabalho por membro. A
+> separação acima é por artefactos, não por estimativa de esforço.
 
 ## 8. Critérios de aceitação
 - Estrutura de pastas coerente e documentada.
@@ -95,8 +95,13 @@ integrar o que ficou pendente do Ciclo 1. Não existe acta de Planning com hora 
 participantes registados, pelo que não se inventa uma cerimónia.
 
 ## 11. Registo de Daily Scrums
-Sem registo de Daily Scrum nesta Sprint. A actividade decorreu de forma concentrada no
-dia 23/12/2026.
+### Daily Scrum — 23/12/2026, 20h30
+
+| Membro | O que fiz | O que vou fazer | Bloqueios |
+| --- | --- | --- | --- |
+| Adianeth | Reorganizei a documentação e o processo do Ciclo 2, concluí os documentos das Sprints e submeti a PR #68, já integrada em `main`. | Vou preparar as validações de permissões e sessão das issues #70 e #71. | Não tenho bloqueios. |
+| José | Revisei e aprovei a PR #68 e integrei a reorganização documental em `main`. | Vou executar os cenários de aceitação (#73) e validar a arquitectura tecnológica (#74). | A divergência sobre a stack precisa de decisão antes de qualquer migração (#74). |
+| Michele | Confirmei o quadro, os membros, as vistas e o campo Iteration (#67), e validei a integração das testemunhas (#64). | Vou avançar com os testes de acessibilidade e dos módulos (#25 e #26), além da verificação dos dados fictícios (#72). | Não tenho bloqueios. |
 
 ## 12. Trabalho realizado
 - Reorganização das pastas de documentação (`docs/arquitectura`, `docs/requisitos`,
@@ -148,7 +153,7 @@ o que existe é o resultado observável: merge aprovado em `main`.
 - **O que correu bem:** a reorganização ficou concluída e integrada em `main` no
   mesmo dia; o processo de revisão por outro membro funcionou.
 - **O que correu mal:** o Ciclo 2 arrancou tarde (dias 20–22 sem actividade) e não
-  ficaram registadas as cerimónias.
+  ficaram registadas a Planning, a Review e a Retrospectiva.
 - **Melhorias para a Sprint 2:** registar Planning, Dailies, Review e Retrospectiva
   com data e participantes; não fechar issues sem a implementação correspondente.
 
@@ -199,7 +204,7 @@ integrada 23/12 23:24:48Z = **24m 32s**.
 ## 21. Problemas e impedimentos
 - Início tardio do Ciclo 2 em relação ao calendário (dias 20–22 sem actividade).
 - Trabalho do fim do Ciclo 1 ainda em branches, por integrar.
-- Falta de registo das cerimónias (Planning, Daily, Review, Retrospectiva).
+- Falta de registo da Planning, da Review e da Retrospectiva.
 
 ## 22. Lições aprendidas
 - As branches do fim do Ciclo 1 (#12, #13, #14) ficaram fora da `main`; é preciso
